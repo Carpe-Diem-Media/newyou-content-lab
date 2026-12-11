@@ -1,0 +1,3 @@
+#!/bin/bash
+set -eu
+exec bwrap --unshare-net --die-with-parent --ro-bind /etc/alternatives /etc/alternatives --ro-bind /usr /usr --ro-bind /lib /lib --ro-bind /lib64 /lib64 --ro-bind /bin /bin --dev /dev --proc /proc --tmpfs /tmp --dir "$HOME" --ro-bind "$HOME/.local/share/mise/installs" "$HOME/.local/share/mise/installs" --ro-bind "$HOME/.local/bin/mise" "$HOME/.local/bin/mise" --ro-bind "$HOME/.mix/archives" "$HOME/.mix/archives" --ro-bind "$HOME/.mix/elixir" "$HOME/.mix/elixir" --bind "$PWD" "$PWD" --chdir "$PWD" --clearenv --setenv LANG C.UTF-8 --setenv HOME "$HOME" --setenv PATH "$HOME/.local/bin:/usr/bin:/bin" --setenv MIX_ENV test --setenv HEX_OFFLINE 1 --setenv ERL_FLAGS '+S 6' --setenv MISE_OFFLINE 1 -- "$@"

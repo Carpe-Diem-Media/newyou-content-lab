@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+mise current
+mise exec -- elixir --version
+mise exec -- mix format --check-formatted mix.exs lib/*.ex test/*.exs restart.exs config/config.exs
+mise exec -- mix test --seed 0 --trace
+db="$(mktemp -d)/sample.db"
+for phase in publish withdraw check; do
+  mise exec -- mix run restart.exs "$phase" "$db"
+done

@@ -1,0 +1,63 @@
+Advisories:
+  ash_graphql 1.13.0 - EEF-CVE-2026-125657 (HIGH)
+    aka: CVE-2026-125657, GHSA-f6hw-6rgq-76gr
+    Depth-limit bypass via the relay node query in AshGraphql enables denial of service
+    https://osv.dev/vulnerability/EEF-CVE-2026-125657
+
+  phoenix_live_view 1.2.15 - EEF-CVE-2026-144442 (MEDIUM)
+    aka: CVE-2026-144442, GHSA-j3px-pm98-mpw3
+    Cross-site scripting in Phoenix.Component.dynamic_tag/1 via attribute injection in the tag name
+    https://osv.dev/vulnerability/EEF-CVE-2026-144442
+
+  ash 3.39.1 - EEF-CVE-2026-141127 (MEDIUM)
+    aka: CVE-2026-141127, GHSA-c5mm-c94g-vcg5
+    A bulk update in Ash that falls back from atomic to stream skips the read policies, updating and returning records the actor cannot read
+    https://osv.dev/vulnerability/EEF-CVE-2026-141127
+
+  ash 3.39.1 - EEF-CVE-2026-137446 (LOW)
+    aka: CVE-2026-137446, GHSA-q472-8jmg-pv57
+    Generic actions in Ash run their transaction hooks before authorization, executing hook code for actors the policies deny
+    https://osv.dev/vulnerability/EEF-CVE-2026-137446
+
+  ash 3.39.1 - EEF-CVE-2026-118894 (MEDIUM)
+    aka: CVE-2026-118894, GHSA-xv53-f8w2-j667
+    `authorize? true` calculations in Ash read relationships loaded through an embedded or struct value without authorization when load-throughs merge, disclosing records the actor cannot read
+    https://osv.dev/vulnerability/EEF-CVE-2026-118894
+
+  hpax 1.1.0 - EEF-CVE-2026-129527 (MEDIUM)
+    aka: GHSA-7989-xcgc-c464, CVE-2026-129527
+    `:never_store` headers already in the HPACK table are encoded as indexed fields, leaking their values through block size
+    https://osv.dev/vulnerability/EEF-CVE-2026-129527
+
+  hpax 1.1.0 - EEF-CVE-2026-139970 (MEDIUM)
+    aka: GHSA-q77q-96f5-6mh9, CVE-2026-139970
+    Peer-chosen HPACK encoder table size makes header encoding cost grow with every message
+    https://osv.dev/vulnerability/EEF-CVE-2026-139970
+
+  hpax 1.1.0 - EEF-CVE-2026-144493 (MEDIUM)
+    aka: GHSA-w8f2-6855-r9xf, CVE-2026-144493
+    HPACK dynamic table entries keep whole socket reads alive, exhausting memory
+    https://osv.dev/vulnerability/EEF-CVE-2026-144493
+
+  decimal 3.2.0 - EEF-CVE-2026-137152 (MEDIUM)
+    aka: CVE-2026-137152, GHSA-qmqp-j3wm-3563
+    SystemLimitError and CPU exhaustion in decimal Decimal.parse/1 on a long run of fraction zeros enables DoS
+    https://osv.dev/vulnerability/EEF-CVE-2026-137152
+
+  phoenix 1.8.17 - EEF-CVE-2026-121807 (HIGH)
+    aka: CVE-2026-121807, GHSA-mp48-9ff3-7rrv
+    Excessive memory use when decoding socket messages
+    https://osv.dev/vulnerability/EEF-CVE-2026-121807
+
+  ash_authentication 5.0.0-rc.19 - EEF-CVE-2026-140445 (MEDIUM)
+    aka: CVE-2026-140445, GHSA-7mpj-h8p2-6hxf
+    AshAuthentication audit log brute_force_strategy never locks out TOTP, OTP and recovery code attempts
+    https://osv.dev/vulnerability/EEF-CVE-2026-140445
+
+  ash_authentication 5.0.0-rc.19 - EEF-CVE-2026-142372 (CRITICAL)
+    aka: CVE-2026-142372, GHSA-w35m-cw7f-6fpm
+    OAuth2 sign-in falls back to matching an account by its upsert identity when a user lookup returns nothing in AshAuthentication
+    https://osv.dev/vulnerability/EEF-CVE-2026-142372
+
+Found packages with security advisories
+audit exit 1

@@ -1,0 +1,145 @@
+Resolving Hex dependencies...
+Resolution completed in 0.197s
+New:
+  ash_phoenix 2.3.26
+  expo 1.1.1
+  gettext 1.1.0
+  html_sanitize_ex 1.5.6
+  mishka_gervaz 0.0.14
+  mochiweb 3.6.1
+Unchanged:
+  decimal 3.2.0 VULNERABLE!
+    EEF-CVE-2026-137152 (MEDIUM)
+    aka: CVE-2026-137152, GHSA-qmqp-j3wm-3563
+    SystemLimitError and CPU exhaustion in decimal Decimal.parse/1 on a long run of fraction zeros enables DoS
+    https://osv.dev/vulnerability/EEF-CVE-2026-137152
+  hpax 1.1.0 VULNERABLE!
+    EEF-CVE-2026-129527 (MEDIUM)
+    aka: GHSA-7989-xcgc-c464, CVE-2026-129527
+    `:never_store` headers already in the HPACK table are encoded as indexed fields, leaking their values through block size
+    https://osv.dev/vulnerability/EEF-CVE-2026-129527
+
+    EEF-CVE-2026-139970 (MEDIUM)
+    aka: GHSA-q77q-96f5-6mh9, CVE-2026-139970
+    Peer-chosen HPACK encoder table size makes header encoding cost grow with every message
+    https://osv.dev/vulnerability/EEF-CVE-2026-139970
+
+    EEF-CVE-2026-144493 (MEDIUM)
+    aka: GHSA-w8f2-6855-r9xf, CVE-2026-144493
+    HPACK dynamic table entries keep whole socket reads alive, exhausting memory
+    https://osv.dev/vulnerability/EEF-CVE-2026-144493
+* Getting sentry (Hex package)
+* Getting ash_cloak (Hex package)
+* Getting nimble_totp (Hex package)
+* Getting ash_state_machine (Hex package)
+* Getting oban (Hex package)
+* Getting ash_oban (Hex package)
+* Getting argon2_elixir (Hex package)
+* Getting picosat_elixir (Hex package)
+* Getting ash_authentication (Hex package)
+* Getting tidewave (Hex package)
+* Getting ash_postgres (Hex package)
+* Getting ash (Hex package)
+* Getting reactor (Hex package)
+* Getting igniter (Hex package)
+* Getting usage_rules (Hex package)
+* Getting credo (Hex package)
+* Getting sobelow (Hex package)
+* Getting dialyxir (Hex package)
+* Getting phoenix (Hex package)
+* Getting phoenix_ecto (Hex package)
+* Getting ecto_sql (Hex package)
+* Getting postgrex (Hex package)
+* Getting phoenix_html (Hex package)
+* Getting phoenix_live_reload (Hex package)
+* Getting phoenix_live_view (Hex package)
+* Getting lazy_html (Hex package)
+* Getting esbuild (Hex package)
+* Getting tailwind (Hex package)
+* Getting telemetry_metrics (Hex package)
+* Getting telemetry_poller (Hex package)
+* Getting jason (Hex package)
+* Getting req (Hex package)
+* Getting dns_cluster (Hex package)
+* Getting bandit (Hex package)
+* Getting ex_dna (Hex package)
+* Getting mishka_gervaz (Hex package)
+* Getting ash_phoenix (Hex package)
+* Getting decimal (Hex package)
+* Getting gettext (Hex package)
+* Getting html_sanitize_ex (Hex package)
+* Getting spark (Hex package)
+* Getting splode (Hex package)
+* Getting mochiweb (Hex package)
+* Getting expo (Hex package)
+* Getting hpax (Hex package)
+* Getting plug (Hex package)
+* Getting telemetry (Hex package)
+* Getting thousand_island (Hex package)
+* Getting websock (Hex package)
+* Getting mime (Hex package)
+* Getting plug_crypto (Hex package)
+* Getting finch (Hex package)
+* Getting mint (Hex package)
+* Getting nimble_options (Hex package)
+* Getting nimble_pool (Hex package)
+* Getting cc_precompiler (Hex package)
+* Getting elixir_make (Hex package)
+* Getting fine (Hex package)
+* Getting phoenix_template (Hex package)
+* Getting file_system (Hex package)
+* Getting db_connection (Hex package)
+* Getting ecto (Hex package)
+* Getting phoenix_pubsub (Hex package)
+* Getting websock_adapter (Hex package)
+* Getting erlex (Hex package)
+* Getting bunt (Hex package)
+* Getting ex_ast (Hex package)
+* Getting glob_ex (Hex package)
+* Getting owl (Hex package)
+* Getting rewrite (Hex package)
+* Getting sourceror (Hex package)
+* Getting spitfire (Hex package)
+* Getting text_diff (Hex package)
+* Getting iterex (Hex package)
+* Getting multigraph (Hex package)
+* Getting yaml_elixir (Hex package)
+* Getting ymlr (Hex package)
+* Getting yamerl (Hex package)
+* Getting crux (Hex package)
+* Getting ets (Hex package)
+* Getting stream_data (Hex package)
+* Getting ash_sql (Hex package)
+* Getting circular_buffer (Hex package)
+* Getting assent (Hex package)
+* Getting bcrypt_elixir (Hex package)
+* Getting castore (Hex package)
+* Getting joken (Hex package)
+* Getting jose (Hex package)
+* Getting comeonin (Hex package)
+* Getting nimble_ownership (Hex package)
+Found packages with security advisories, see above for details
+You have added/upgraded packages you could sponsor, run `mix hex.sponsor` to learn more
+Advisories:
+  decimal 3.2.0 - EEF-CVE-2026-137152 (MEDIUM)
+    aka: CVE-2026-137152, GHSA-qmqp-j3wm-3563
+    SystemLimitError and CPU exhaustion in decimal Decimal.parse/1 on a long run of fraction zeros enables DoS
+    https://osv.dev/vulnerability/EEF-CVE-2026-137152
+
+  hpax 1.1.0 - EEF-CVE-2026-129527 (MEDIUM)
+    aka: GHSA-7989-xcgc-c464, CVE-2026-129527
+    `:never_store` headers already in the HPACK table are encoded as indexed fields, leaking their values through block size
+    https://osv.dev/vulnerability/EEF-CVE-2026-129527
+
+  hpax 1.1.0 - EEF-CVE-2026-139970 (MEDIUM)
+    aka: GHSA-q77q-96f5-6mh9, CVE-2026-139970
+    Peer-chosen HPACK encoder table size makes header encoding cost grow with every message
+    https://osv.dev/vulnerability/EEF-CVE-2026-139970
+
+  hpax 1.1.0 - EEF-CVE-2026-144493 (MEDIUM)
+    aka: GHSA-w8f2-6855-r9xf, CVE-2026-144493
+    HPACK dynamic table entries keep whole socket reads alive, exhausting memory
+    https://osv.dev/vulnerability/EEF-CVE-2026-144493
+
+Found packages with security advisories
+audit exit 1

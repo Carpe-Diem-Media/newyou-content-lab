@@ -1,0 +1,4 @@
+{"The green room", {:ok, "the-green-room"}}
+{"Groen wêreld", {:ok, "groen-wereld"}}
+{"Groen wêreld", {:ok, "groen-wereld"}}
+{"!!!", {:error, :empty}}

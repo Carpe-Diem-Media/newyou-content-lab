@@ -1,0 +1,57 @@
+Resolving Hex dependencies...
+Resolution completed in 0.157s
+New:
+  expo 1.1.1
+  gettext 1.1.0
+  guarded_struct 0.1.11
+  html_sanitize_ex 1.5.6
+  mishka_slug 0.0.4
+  mochiweb 3.6.1
+Unchanged:
+  decimal 3.2.0 VULNERABLE!
+    EEF-CVE-2026-137152 (MEDIUM)
+    aka: CVE-2026-137152, GHSA-qmqp-j3wm-3563
+    SystemLimitError and CPU exhaustion in decimal Decimal.parse/1 on a long run of fraction zeros enables DoS
+    https://osv.dev/vulnerability/EEF-CVE-2026-137152
+  hpax 1.1.0 VULNERABLE!
+    EEF-CVE-2026-129527 (MEDIUM)
+    aka: GHSA-7989-xcgc-c464, CVE-2026-129527
+    `:never_store` headers already in the HPACK table are encoded as indexed fields, leaking their values through block size
+    https://osv.dev/vulnerability/EEF-CVE-2026-129527
+
+    EEF-CVE-2026-139970 (MEDIUM)
+    aka: GHSA-q77q-96f5-6mh9, CVE-2026-139970
+    Peer-chosen HPACK encoder table size makes header encoding cost grow with every message
+    https://osv.dev/vulnerability/EEF-CVE-2026-139970
+
+    EEF-CVE-2026-144493 (MEDIUM)
+    aka: GHSA-w8f2-6855-r9xf, CVE-2026-144493
+    HPACK dynamic table entries keep whole socket reads alive, exhausting memory
+    https://osv.dev/vulnerability/EEF-CVE-2026-144493
+* Getting mishka_slug (Hex package)
+* Getting guarded_struct (Hex package)
+Found packages with security advisories, see above for details
+You have added/upgraded packages you could sponsor, run `mix hex.sponsor` to learn more
+Advisories:
+  hpax 1.1.0 - EEF-CVE-2026-129527 (MEDIUM)
+    aka: GHSA-7989-xcgc-c464, CVE-2026-129527
+    `:never_store` headers already in the HPACK table are encoded as indexed fields, leaking their values through block size
+    https://osv.dev/vulnerability/EEF-CVE-2026-129527
+
+  hpax 1.1.0 - EEF-CVE-2026-139970 (MEDIUM)
+    aka: GHSA-q77q-96f5-6mh9, CVE-2026-139970
+    Peer-chosen HPACK encoder table size makes header encoding cost grow with every message
+    https://osv.dev/vulnerability/EEF-CVE-2026-139970
+
+  hpax 1.1.0 - EEF-CVE-2026-144493 (MEDIUM)
+    aka: GHSA-w8f2-6855-r9xf, CVE-2026-144493
+    HPACK dynamic table entries keep whole socket reads alive, exhausting memory
+    https://osv.dev/vulnerability/EEF-CVE-2026-144493
+
+  decimal 3.2.0 - EEF-CVE-2026-137152 (MEDIUM)
+    aka: CVE-2026-137152, GHSA-qmqp-j3wm-3563
+    SystemLimitError and CPU exhaustion in decimal Decimal.parse/1 on a long run of fraction zeros enables DoS
+    https://osv.dev/vulnerability/EEF-CVE-2026-137152
+
+Found packages with security advisories
+audit exit 1

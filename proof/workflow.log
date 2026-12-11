@@ -1,0 +1,24 @@
+erlang 29.1.2
+elixir 1.20.5-otp-29
+node 26.2.0
+Erlang/OTP 29 [erts-17.1.1] [source] [64-bit] [smp:6:6] [ds:6:6:10] [async-threads:1] [jit:ns]
+
+Elixir 1.20.5 (compiled with Erlang/OTP 29)
+Running ExUnit with seed: 0, max_cases: 1
+
+
+TrialTest [test/workflow_test.exs]
+  * test Builder anchors reorder the typed draft, text stays inert and preview pins the revision (267.7ms) [L#11]
+  * test unauthorized edit and bad schemas cannot advance the revision (6.3ms) [L#23]
+  * test required AF absent, no implicit translation (41.0ms) [L#34]
+  * test review is independent, scoped and cannot publish by itself (74.7ms) [L#40]
+  * test stale approvals, exact history, successor isolation and withdrawal (87.4ms) [L#54]
+  * test withdrawal prevents reactivation even with complete approval evidence (134.2ms) [L#76]
+  * test Gervaz loader passes the actor to a policy-protected Ash queue (225.1ms) [L#83]
+
+Finished in 0.9 seconds (0.00s async, 0.9s sync)
+
+Result: 7 passed
+BEAM 1 stored published 4 and unapproved successor 6
+BEAM 2 read 4, denied guest and unapproved 6, withdrew 4
+BEAM 3 denied delivery and rebuilt both queue rows with history intact

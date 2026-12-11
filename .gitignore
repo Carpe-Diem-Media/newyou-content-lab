@@ -1,0 +1,8 @@
+source/
+hex/
+_build/
+deps/
+*.db*
+proof/deps/
+proof/_build/
+proof/mix.lock

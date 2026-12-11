@@ -1,0 +1,8 @@
+Resolving Hex dependencies...
+Resolution completed in 0.249s
+Because "mishka_cms_migration >= 0.0.5" depends on "mishka_cms_core ~> 0.0.7" which depends on "igniter_css ~> 1.1.2", "mishka_cms_migration >= 0.0.5" requires "igniter_css ~> 1.1.2".
+And because "igniter_css >= 1.0.0" depends on "igniter ~> 0.8.3", "mishka_cms_migration >= 0.0.5" requires "igniter ~> 0.8.3".
+And because "your app" depends on "igniter ~> 0.9.0", "mishka_cms_migration >= 0.0.5" is forbidden.
+So, because "your app" depends on "mishka_cms_migration 0.0.5", version solving failed.
+** (Mix) Hex dependency resolution failed
+resolution exit 1

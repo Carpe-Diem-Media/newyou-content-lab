@@ -1,0 +1,1280 @@
+{
+  "mishka_cms": {
+    "head": "c05aa55504db34bcec9f16f1a097711a073bdf36",
+    "branch": "master",
+    "date": "2026-12-10",
+    "tagged": {
+      "v0.0.1": "d5feb000febd996a5322e0cf975ab3b13dd81da6",
+      "v0.0.2": "fc12c72869ec76a82aed5b2745a9942690af819a",
+      "v0.0.3": "f0d892fca97803c29c200d47be93c16fb2b801b5"
+    },
+    "releases": {}
+  },
+  "mishka_cms_core": {
+    "head": "f7f0a5252f6227e5ee0fb10c2d38ff35e1b6c894",
+    "branch": "master",
+    "date": "2026-12-12",
+    "tagged": {
+      "v0.0.1": "7023658c573c14881f6639410bf3c98b0aa4b714",
+      "v0.0.2": "9f8928d963221eb81f47700790f30e7b51904fe1",
+      "v0.0.3": "5683d843ea5a6c6b9ac1a856b81d458111f8db72",
+      "v0.0.4": "e6564427e3f5f4f6eeb2f6bf67312c59a217d39e",
+      "v0.0.5": "1dbba324aaf6517ae50562b4320728e9b109d38b",
+      "v0.0.6": "dba8ea0717b2ee3d73178bc5defcaf6b5cde531d",
+      "v0.0.7": "39e115fc3fbf13e3eb0927044b0076a35f29654d",
+      "v0.0.8": "23701fb2da9b28740a9140b1348beef914d06f0d"
+    },
+    "releases": {
+      "0.0.8": {
+        "tag": "23701fb2da9b28740a9140b1348beef914d06f0d",
+        "published": "2026-12-04T17:58:21.644945Z",
+        "sha256": "1ad56b94b93640a722632cf17536e1b44312ca25f035a324fd19ecc01d5f0c57",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.20",
+        "requirements": {
+          "localize": {
+            "app": "localize",
+            "optional": false,
+            "requirement": "~> 1.4"
+          },
+          "ash_authentication_phoenix": {
+            "app": "ash_authentication_phoenix",
+            "optional": false,
+            "requirement": "~> 3.0.0-rc.12"
+          },
+          "ash_archival": {
+            "app": "ash_archival",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "telemetry_poller": {
+            "app": "telemetry_poller",
+            "optional": false,
+            "requirement": "~> 1.3"
+          },
+          "eqrcode": {
+            "app": "eqrcode",
+            "optional": false,
+            "requirement": "~> 0.2"
+          },
+          "decimal": {
+            "app": "decimal",
+            "optional": false,
+            "requirement": "~> 3.2"
+          },
+          "picosat_elixir": {
+            "app": "picosat_elixir",
+            "optional": false,
+            "requirement": "~> 0.2"
+          },
+          "remote_ip": {
+            "app": "remote_ip",
+            "optional": false,
+            "requirement": "~> 1.2"
+          },
+          "ash_phoenix": {
+            "app": "ash_phoenix",
+            "optional": false,
+            "requirement": "~> 2.3"
+          },
+          "ex_brotli": {
+            "app": "ex_brotli",
+            "optional": false,
+            "requirement": "~> 0.6"
+          },
+          "tailwind": {
+            "app": "tailwind",
+            "optional": false,
+            "requirement": "~> 0.5 and >= 0.5.2"
+          },
+          "mishka_gervaz": {
+            "app": "mishka_gervaz",
+            "optional": false,
+            "requirement": "~> 0.0.14"
+          },
+          "ash_authentication": {
+            "app": "ash_authentication",
+            "optional": false,
+            "requirement": "~> 5.0.0-rc.19"
+          },
+          "sitemapper": {
+            "app": "sitemapper",
+            "optional": false,
+            "requirement": "~> 0.10"
+          },
+          "ash_postgres": {
+            "app": "ash_postgres",
+            "optional": false,
+            "requirement": "~> 2.15"
+          },
+          "ash_json_api": {
+            "app": "ash_json_api",
+            "optional": false,
+            "requirement": "~> 1.7"
+          },
+          "bcrypt_elixir": {
+            "app": "bcrypt_elixir",
+            "optional": false,
+            "requirement": "~> 3.3"
+          },
+          "phoenix_live_view": {
+            "app": "phoenix_live_view",
+            "optional": false,
+            "requirement": "~> 1.2 and >= 1.2.10"
+          },
+          "image": {
+            "app": "image",
+            "optional": false,
+            "requirement": "~> 0.72"
+          },
+          "tz": {
+            "app": "tz",
+            "optional": false,
+            "requirement": "~> 0.28"
+          },
+          "ash_paper_trail": {
+            "app": "ash_paper_trail",
+            "optional": false,
+            "requirement": "~> 0.8"
+          },
+          "mochiweb": {
+            "app": "mochiweb",
+            "optional": false,
+            "requirement": "~> 3.5"
+          },
+          "esbuild": {
+            "app": "esbuild",
+            "optional": false,
+            "requirement": "~> 0.10"
+          },
+          "oban": {
+            "app": "oban",
+            "optional": false,
+            "requirement": "~> 2.24"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1.11"
+          },
+          "telemetry_metrics": {
+            "app": "telemetry_metrics",
+            "optional": false,
+            "requirement": "~> 1.2"
+          },
+          "open_api_spex": {
+            "app": "open_api_spex",
+            "optional": false,
+            "requirement": "~> 3.22"
+          },
+          "swoosh": {
+            "app": "swoosh",
+            "optional": false,
+            "requirement": "~> 1.29"
+          },
+          "hammer": {
+            "app": "hammer",
+            "optional": false,
+            "requirement": "~> 7.5"
+          },
+          "igniter_css": {
+            "app": "igniter_css",
+            "optional": false,
+            "requirement": "~> 1.1.2"
+          },
+          "ash": {
+            "app": "ash",
+            "optional": false,
+            "requirement": "~> 3.39 and >= 3.39.1"
+          },
+          "html_sanitize_ex": {
+            "app": "html_sanitize_ex",
+            "optional": false,
+            "requirement": "~> 1.5"
+          },
+          "mishka_installer": {
+            "app": "mishka_installer",
+            "optional": false,
+            "requirement": "~> 0.1.18"
+          },
+          "req": {
+            "app": "req",
+            "optional": false,
+            "requirement": "~> 0.7"
+          },
+          "mishka_slug": {
+            "app": "mishka_slug",
+            "optional": false,
+            "requirement": "~> 0.0.4"
+          },
+          "ash_rate_limiter": {
+            "app": "ash_rate_limiter",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "telemetry": {
+            "app": "telemetry",
+            "optional": false,
+            "requirement": "~> 1.4"
+          },
+          "igniter_js": {
+            "app": "igniter_js",
+            "optional": false,
+            "requirement": "~> 0.5 and >= 0.5.2"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/mishka_cms_core/sidebar.ex",
+          "lib/mishka_cms_core/localized.ex",
+          "lib/mishka_cms_core/layouts.ex",
+          "lib/mishka_cms_core/application.ex",
+          "lib/mishka_cms_core/settings.ex",
+          "lib/mishka_cms_core_web/ui_adapters/admin.ex",
+          "lib/mishka_cms_core_web/forms/guarded_keys.ex",
+          "lib/mishka_cms_core_web/live/admin/live_page.ex",
+          "lib/mishka_cms_core_web/live/admin/stepper.ex",
+          "lib/mishka_cms_core_web/live/admin/record_page.ex",
+          "lib/mishka_cms_core_web/live/admin/components/user_details_modal.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/settings_live.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/preview_helpers.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/notification/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/component/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/js_hook/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/error_page/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/redirect/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/stylesheet/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/page/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/layout/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/translation/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/site/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/runtime/media/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/account/user/index.ex",
+          "lib/mishka_cms_core_web/live/admin/dashboard/account/permission/index.ex",
+          "lib/mishka_cms_core/layouts/app.html.heex",
+          "lib/mishka_cms_core/layouts/topbar_search.ex",
+          "lib/mishka_cms_core/layouts/site_switcher.ex",
+          "lib/mishka_cms_core/layouts/nav.ex",
+          "lib/mishka_cms_core/runtime/render_metrics.ex",
+          "lib/mishka_cms_core/runtime/page_samples.ex",
+          "lib/mishka_cms_core/runtime/page_editions.ex",
+          "lib/mishka_cms_core/runtime/component_copy.ex",
+          "lib/mishka_cms_core/runtime/translations.ex",
+          "lib/mishka_cms_core/notify/live_hooks.ex",
+          "lib/mishka_cms_core/notify/notification.ex",
+          "lib/mishka_cms_core/test/boot.ex",
+          "lib/mishka_cms_core/test/admin.ex",
+          "lib/mishka_cms_core/test/data_case.ex",
+          "lib/mishka_cms_core/test/factory.ex",
+          "lib/mishka_cms_core/accounts/_admin_site.ex",
+          "lib/mishka_cms_core/accounts/user.ex",
+          "lib/mishka_cms_core/install/starter_content.ex",
+          "lib/mishka_cms_core/builder/events.ex",
+          "lib/mishka_cms_core/builder/descriptor.ex",
+          "lib/mishka_cms_core/dev/seeds.ex",
+          "lib/mishka_cms_core/mail/delivery.ex",
+          "lib/mishka_cms_core/builder/kind/document.ex",
+          "lib/mishka_cms_core/builder/kind/dsl.ex",
+          "lib/mishka_cms_core/builder/kind/info.ex",
+          "lib/mishka_cms_core/builder/kind/__verifiers/document.ex",
+          "lib/mishka_cms_core/runtime/resources/error_page_draft.ex",
+          "lib/mishka_cms_core/runtime/resources/page_draft.ex",
+          "lib/mishka_cms_core/runtime/resources/layout_draft.ex",
+          "lib/mishka_cms_core/runtime/resources/error_page.ex",
+          "lib/mishka_cms_core/runtime/compilers/component_compiler.ex",
+          "lib/mishka_cms_core/runtime/compilers/error_compiler.ex",
+          "lib/mishka_cms_core/runtime/compilers/layout_compiler.ex",
+          "lib/mishka_cms_core/runtime/compilers/live_view_compiler.ex",
+          "lib/mishka_cms_core/runtime/authoring/code_check.ex",
+          "lib/mishka_cms_core/runtime/authoring/code_audit.ex",
+          "lib/mishka_cms_core/runtime/authoring/drafts.ex",
+          "lib/mishka_cms_core/runtime/authoring/code_signature.ex",
+          "lib/mishka_cms_core/runtime/resources/__validations/stateful_placement.ex",
+          "lib/mishka_cms_core/runtime/resources/__validations/error_page_compiles.ex",
+          "lib/mishka_cms_core/runtime/resources/__validations/template_compiles.ex",
+          "lib/mishka_cms_core/runtime/resources/__validations/page_code_compiles.ex",
+          "lib/mishka_cms_core/runtime/resources/__notifiers/plugin_hook.ex",
+          "lib/mishka_cms_core/runtime/resources/__changes/plugin_before_hook.ex",
+          "lib/mishka_cms_core/runtime/resources/__changes/publish_layout_draft.ex",
+          "lib/mishka_cms_core/runtime/resources/__changes/publish_page_draft.ex",
+          "lib/mishka_cms_core/runtime/resources/__changes/sign_code.ex",
+          "lib/mishka_cms_core/runtime/resources/__changes/publish_error_page_draft.ex"
+        ],
+        "notice": []
+      }
+    }
+  },
+  "mishka_cms_builder": {
+    "head": "081c5bb4f101f330dcb45e5185f1bec1da57f13a",
+    "branch": "master",
+    "date": "2026-12-12",
+    "tagged": {
+      "v0.0.1": "9274994d8140bb959c7d9ed826bcf18bc72af31a",
+      "v0.0.2": "50135353ebb2de20d90138c8ffd8bd0c36bae9ce",
+      "v0.0.3": "27b62780c0753e84e83ec0a7a442e43cdf71e31d"
+    },
+    "releases": {
+      "0.0.3": {
+        "tag": "27b62780c0753e84e83ec0a7a442e43cdf71e31d",
+        "published": "2026-12-04T19:04:14.924532Z",
+        "sha256": "7e6bc8a7a473f7e42fb20a5292180fdfbfd47117a940daad5947cbda87e350b2",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.20",
+        "requirements": {
+          "ash": {
+            "app": "ash",
+            "optional": false,
+            "requirement": "~> 3.39 and >= 3.39.1"
+          },
+          "ash_phoenix": {
+            "app": "ash_phoenix",
+            "optional": false,
+            "requirement": "~> 2.3"
+          },
+          "ash_postgres": {
+            "app": "ash_postgres",
+            "optional": false,
+            "requirement": "~> 2.15"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1.11"
+          },
+          "mishka_cms_core": {
+            "app": "mishka_cms_core",
+            "optional": false,
+            "requirement": "~> 0.0.8"
+          },
+          "mishka_gervaz": {
+            "app": "mishka_gervaz",
+            "optional": false,
+            "requirement": "~> 0.0.14"
+          },
+          "mishka_installer": {
+            "app": "mishka_installer",
+            "optional": false,
+            "requirement": "~> 0.1.18"
+          },
+          "phoenix_live_view": {
+            "app": "phoenix_live_view",
+            "optional": false,
+            "requirement": "~> 1.2 and >= 1.2.10"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/mishka_cms_builder_web/canvas.ex",
+          "lib/mishka_cms_builder/tokens.ex",
+          "lib/mishka_cms_builder/document.ex",
+          "lib/mishka_cms_builder/hold.ex",
+          "lib/mishka_cms_builder/document_session.ex",
+          "lib/mishka_cms_builder/graph.ex",
+          "lib/mishka_cms_builder/application.ex",
+          "lib/mishka_cms_builder/mishka_cms_builder.ex",
+          "lib/mishka_cms_builder/history.ex",
+          "lib/mishka_cms_builder/design_token.ex",
+          "lib/mishka_cms_builder/resources/snippet.ex",
+          "lib/mishka_cms_builder/resources/page_comment.ex",
+          "lib/mishka_cms_builder/resources/history_event.ex",
+          "lib/mishka_cms_builder/document/graph.ex",
+          "lib/mishka_cms_builder/editor_session/keeper.ex",
+          "lib/mishka_cms_builder/graph/layout.ex",
+          "lib/mishka_cms_builder/graph/op.ex",
+          "lib/mishka_cms_builder/graph/scene.ex",
+          "lib/mishka_cms_builder/graph/route.ex",
+          "lib/mishka_cms_builder/dev/graph_demo.ex",
+          "lib/mishka_cms_builder/graph/route/lanes.ex",
+          "lib/mishka_cms_builder/graph/route/slots.ex",
+          "lib/mishka_cms_builder/graph/route/label.ex",
+          "lib/mishka_cms_builder/graph/route/sides.ex",
+          "lib/mishka_cms_builder/graph/layout/place.ex",
+          "lib/mishka_cms_builder/editor_session/journal/stack.ex",
+          "lib/mishka_cms_builder_web/live/graph_canvas.ex",
+          "lib/mishka_cms_builder_web/live/panels.ex",
+          "lib/mishka_cms_builder_web/live/builder_live.ex",
+          "lib/mishka_cms_builder_web/live/kind_chrome.ex",
+          "lib/mishka_cms_builder_web/live/shell.ex",
+          "lib/mishka_cms_builder_web/live/canvas_live.ex",
+          "lib/mishka_cms_builder_web/live/kind_parts.ex",
+          "lib/mishka_cms_builder_web/live/kind_host.ex"
+        ],
+        "notice": []
+      }
+    }
+  },
+  "mishka_gervaz": {
+    "head": "1b965cd37ea9dbe3bab31339ae0feeb543d97e8d",
+    "branch": "master",
+    "date": "2026-12-12",
+    "tagged": {
+      "v0.0.1": "60fa8a06069ffc09c0b3609ce47cb4960238c399",
+      "v0.0.12": "7ecceb4488d23a721ba9d04c9353a3e5ec7b2e58",
+      "v0.0.13": "63cfe2a4ff166c2cd6be2eff870a8a16289a94d3",
+      "v0.0.14": "4e34dd5ae247835812f6089fe115af0025eb66c8",
+      "v0.0.2": "953c55c020c5f40c39203341df433ccaa306aba2",
+      "v0.0.3": "0fe817bd28b26708f4885c2e524cbcffb6880c12",
+      "v0.0.4": "919495472ff47068d207880e83bc1c40e355528f",
+      "v0.0.5": "e0583963c771e467a6680366b89037c01c3f0cad",
+      "v0.0.6": "73aad7bc45ecefd7680a3f778de287c2414a316d",
+      "v0.0.7": "306af1b522976b3a21922aa0eeaa59507d87d530"
+    },
+    "releases": {
+      "0.0.14": {
+        "tag": "4e34dd5ae247835812f6089fe115af0025eb66c8",
+        "published": "2026-12-04T16:07:27.920257Z",
+        "sha256": "ea0713feba58c6bc6e9d5a041ce24060050bb4d172ba4d58cdb8a4262b6d97a2",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.20",
+        "requirements": {
+          "ash": {
+            "app": "ash",
+            "optional": false,
+            "requirement": "~> 3.39 and >= 3.39.1"
+          },
+          "ash_phoenix": {
+            "app": "ash_phoenix",
+            "optional": false,
+            "requirement": "~> 2.3"
+          },
+          "decimal": {
+            "app": "decimal",
+            "optional": false,
+            "requirement": "~> 3.2"
+          },
+          "gettext": {
+            "app": "gettext",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "html_sanitize_ex": {
+            "app": "html_sanitize_ex",
+            "optional": false,
+            "requirement": "~> 1.5"
+          },
+          "jason": {
+            "app": "jason",
+            "optional": false,
+            "requirement": "~> 1.4"
+          },
+          "phoenix_live_view": {
+            "app": "phoenix_live_view",
+            "optional": true,
+            "requirement": "~> 1.2"
+          },
+          "spark": {
+            "app": "spark",
+            "optional": false,
+            "requirement": "~> 2.7"
+          },
+          "splode": {
+            "app": "splode",
+            "optional": false,
+            "requirement": "~> 0.3"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/mishka_gervaz/toast.ex",
+          "lib/mishka_gervaz/behaviours/ui_adapter.ex",
+          "lib/mishka_gervaz/ui_adapters/tailwind.ex",
+          "lib/mishka_gervaz/form/dsl/presentation.ex",
+          "lib/mishka_gervaz/form/templates/standard.ex",
+          "lib/mishka_gervaz/form/entities/nested_field.ex",
+          "lib/mishka_gervaz/form/entities/field.ex",
+          "lib/mishka_gervaz/form/web/state.ex",
+          "lib/mishka_gervaz/form/web/upload_helpers.ex",
+          "lib/mishka_gervaz/form/types/field/select.ex",
+          "lib/mishka_gervaz/form/types/field/relation.ex",
+          "lib/mishka_gervaz/form/types/field/nested.ex",
+          "lib/mishka_gervaz/form/types/field/key_map.ex",
+          "lib/mishka_gervaz/form/web/events/submit_handler.ex",
+          "lib/mishka_gervaz/table/transformers/build_runtime_config.ex",
+          "lib/mishka_gervaz/table/dsl/realtime.ex",
+          "lib/mishka_gervaz/table/dsl/presentation.ex",
+          "lib/mishka_gervaz/table/dsl/states.ex",
+          "lib/mishka_gervaz/table/dsl/source.ex",
+          "lib/mishka_gervaz/table/templates/shared.ex",
+          "lib/mishka_gervaz/table/entities/empty_state.ex",
+          "lib/mishka_gervaz/table/web/data_loader.ex",
+          "lib/mishka_gervaz/table/web/state.ex",
+          "lib/mishka_gervaz/table/web/events.ex",
+          "lib/mishka_gervaz/table/web/live.ex"
+        ],
+        "notice": []
+      }
+    }
+  },
+  "mishka_document": {
+    "head": "81107522588db1b14e985a61bfd6f7330229206a",
+    "branch": "master",
+    "date": "2026-12-11",
+    "tagged": {
+      "v0.0.1": "24a303efb0509325267158459f59c1ca6f6dde58",
+      "v0.0.2": "99b7ea33c06369f316f551e53b2f9adf2e5872e1",
+      "v0.0.3": "d185ef076c40316a3f4244353c592a3bb8680db1",
+      "v0.0.4": "f7d9adaf1e7dc228778fbfb661ee232e74d938c6",
+      "v0.0.5": "5611c9520ef1fbe8484a134614d077c923727936"
+    },
+    "releases": {
+      "0.0.5": {
+        "tag": "5611c9520ef1fbe8484a134614d077c923727936",
+        "published": "2026-12-04T20:12:26.731751Z",
+        "sha256": "e98494fc6f02b1307c030e937aca2a6523f1d38894aaa442749e9bc3baa40d5c",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.20",
+        "requirements": {
+          "ash": {
+            "app": "ash",
+            "optional": false,
+            "requirement": "~> 3.39 and >= 3.39.1"
+          },
+          "ash_archival": {
+            "app": "ash_archival",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "ash_events": {
+            "app": "ash_events",
+            "optional": false,
+            "requirement": "~> 0.8"
+          },
+          "ash_json_api": {
+            "app": "ash_json_api",
+            "optional": false,
+            "requirement": "~> 1.7"
+          },
+          "ash_paper_trail": {
+            "app": "ash_paper_trail",
+            "optional": false,
+            "requirement": "~> 0.8"
+          },
+          "ash_phoenix": {
+            "app": "ash_phoenix",
+            "optional": false,
+            "requirement": "~> 2.3"
+          },
+          "ash_postgres": {
+            "app": "ash_postgres",
+            "optional": false,
+            "requirement": "~> 2.15"
+          },
+          "decimal": {
+            "app": "decimal",
+            "optional": false,
+            "requirement": "~> 3.2"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1.11"
+          },
+          "html_sanitize_ex": {
+            "app": "html_sanitize_ex",
+            "optional": false,
+            "requirement": "~> 1.5"
+          },
+          "makeup": {
+            "app": "makeup",
+            "optional": false,
+            "requirement": "~> 1.2"
+          },
+          "makeup_css": {
+            "app": "makeup_css",
+            "optional": false,
+            "requirement": "~> 0.2"
+          },
+          "makeup_diff": {
+            "app": "makeup_diff",
+            "optional": false,
+            "requirement": "~> 0.1"
+          },
+          "makeup_eex": {
+            "app": "makeup_eex",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "makeup_elixir": {
+            "app": "makeup_elixir",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "makeup_erlang": {
+            "app": "makeup_erlang",
+            "optional": false,
+            "requirement": "~> 1.1"
+          },
+          "makeup_html": {
+            "app": "makeup_html",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "makeup_json": {
+            "app": "makeup_json",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "makeup_sql": {
+            "app": "makeup_sql",
+            "optional": false,
+            "requirement": "~> 0.1"
+          },
+          "makeup_ts": {
+            "app": "makeup_ts",
+            "optional": false,
+            "requirement": "~> 0.2"
+          },
+          "mishka_cms_core": {
+            "app": "mishka_cms_core",
+            "optional": false,
+            "requirement": "~> 0.0.8"
+          },
+          "mishka_gervaz": {
+            "app": "mishka_gervaz",
+            "optional": false,
+            "requirement": "~> 0.0.14"
+          },
+          "mishka_installer": {
+            "app": "mishka_installer",
+            "optional": false,
+            "requirement": "~> 0.1.18"
+          },
+          "mishka_slug": {
+            "app": "mishka_slug",
+            "optional": false,
+            "requirement": "~> 0.0.4"
+          },
+          "open_api_spex": {
+            "app": "open_api_spex",
+            "optional": false,
+            "requirement": "~> 3.22"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [],
+        "notice": []
+      }
+    }
+  },
+  "mishka_blog": {
+    "head": "11ead2524e32e24d56337b6f73df235a050494bf",
+    "branch": "master",
+    "date": "2026-12-12",
+    "tagged": {
+      "v0.0.1": "d121915fa759048996096d0b9ff18fe4826a6308",
+      "v0.0.2": "0147e1f0477a63fd17a07b1f55c0c13b1b257401",
+      "v0.0.3": "dde8d80c8fbe405e7f985d5f43cdb3d44a887bb3",
+      "v0.0.4": "85d774c9192a79bf37a95e5b8f4333750ca22319",
+      "v0.0.5": "dca413662e9b194490f5d6e83010dc33a8f43028"
+    },
+    "releases": {
+      "0.0.5": {
+        "tag": "dca413662e9b194490f5d6e83010dc33a8f43028",
+        "published": "2026-12-04T20:12:20.601646Z",
+        "sha256": "290d6b679fbbf07309259ec6181a767865bc9ee4dd87e45143fa0238662e616a",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.20",
+        "requirements": {
+          "ash": {
+            "app": "ash",
+            "optional": false,
+            "requirement": "~> 3.39 and >= 3.39.1"
+          },
+          "ash_archival": {
+            "app": "ash_archival",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "ash_json_api": {
+            "app": "ash_json_api",
+            "optional": false,
+            "requirement": "~> 1.7"
+          },
+          "ash_oban": {
+            "app": "ash_oban",
+            "optional": false,
+            "requirement": "~> 0.10.3"
+          },
+          "ash_paper_trail": {
+            "app": "ash_paper_trail",
+            "optional": false,
+            "requirement": "~> 0.8"
+          },
+          "ash_phoenix": {
+            "app": "ash_phoenix",
+            "optional": false,
+            "requirement": "~> 2.3"
+          },
+          "ash_postgres": {
+            "app": "ash_postgres",
+            "optional": false,
+            "requirement": "~> 2.15"
+          },
+          "decimal": {
+            "app": "decimal",
+            "optional": false,
+            "requirement": "~> 3.2"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1.11"
+          },
+          "html_sanitize_ex": {
+            "app": "html_sanitize_ex",
+            "optional": false,
+            "requirement": "~> 1.5"
+          },
+          "makeup": {
+            "app": "makeup",
+            "optional": false,
+            "requirement": "~> 1.2"
+          },
+          "makeup_css": {
+            "app": "makeup_css",
+            "optional": false,
+            "requirement": "~> 0.2"
+          },
+          "makeup_diff": {
+            "app": "makeup_diff",
+            "optional": false,
+            "requirement": "~> 0.1"
+          },
+          "makeup_eex": {
+            "app": "makeup_eex",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "makeup_elixir": {
+            "app": "makeup_elixir",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "makeup_erlang": {
+            "app": "makeup_erlang",
+            "optional": false,
+            "requirement": "~> 1.1"
+          },
+          "makeup_html": {
+            "app": "makeup_html",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "makeup_json": {
+            "app": "makeup_json",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "makeup_sql": {
+            "app": "makeup_sql",
+            "optional": false,
+            "requirement": "~> 0.1"
+          },
+          "makeup_ts": {
+            "app": "makeup_ts",
+            "optional": false,
+            "requirement": "~> 0.2"
+          },
+          "mishka_cms_core": {
+            "app": "mishka_cms_core",
+            "optional": false,
+            "requirement": "~> 0.0.8"
+          },
+          "mishka_gervaz": {
+            "app": "mishka_gervaz",
+            "optional": false,
+            "requirement": "~> 0.0.14"
+          },
+          "mishka_installer": {
+            "app": "mishka_installer",
+            "optional": false,
+            "requirement": "~> 0.1.18"
+          },
+          "mishka_slug": {
+            "app": "mishka_slug",
+            "optional": false,
+            "requirement": "~> 0.0.4"
+          },
+          "oban": {
+            "app": "oban",
+            "optional": false,
+            "requirement": "~> 2.24"
+          },
+          "open_api_spex": {
+            "app": "open_api_spex",
+            "optional": false,
+            "requirement": "~> 3.22"
+          },
+          "xml_builder": {
+            "app": "xml_builder",
+            "optional": false,
+            "requirement": "~> 2.4"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/mishka_blog/plugins/agent_operations.ex"
+        ],
+        "notice": []
+      }
+    }
+  },
+  "mishka_chelekom": {
+    "head": "34c20fe7b7993ab0a5e415416b381734a0eee094",
+    "branch": "master",
+    "date": "2026-12-04",
+    "tagged": {
+      "v0.0.10": "a34227e1eb0e7e6cc96b88ef1c012ec3f4327b9f",
+      "v0.0.2": "6fcb5ed3469fff5ba63fb2c432776615803d9c4b",
+      "v0.0.4": "14ee0c6594a6afb81f5a941a07157e07c5c30fe5",
+      "v0.0.5": "e0be9bd416aff9b59ab91ac589f1e0f1d3cda9d6",
+      "v0.0.7": "87001243e8d37670333f218117bdab237bf45995",
+      "v0.0.8": "dff259c4d264c7577d069a8a17df6fa8a2f8507b",
+      "v0.0.9": "076cd55addf2e9dee3601f9640062681cff67e09"
+    },
+    "releases": {
+      "0.0.10": {
+        "tag": "649a962d15d9de0ebabef4b02f8dceec0367d09f",
+        "published": "2026-10-25T20:49:22.187859Z",
+        "sha256": "42d0820e947cd115fe0c95f3e1c6fc67de7368f7550fac40c90a925f339f3239",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.18",
+        "requirements": {
+          "anubis_mcp": {
+            "app": "anubis_mcp",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "bandit": {
+            "app": "bandit",
+            "optional": true,
+            "requirement": "~> 1.12"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1"
+          },
+          "igniter": {
+            "app": "igniter",
+            "optional": false,
+            "requirement": "~> 0.6 and >= 0.8.4"
+          },
+          "igniter_css": {
+            "app": "igniter_css",
+            "optional": false,
+            "requirement": "~> 1.1"
+          },
+          "igniter_js": {
+            "app": "igniter_js",
+            "optional": false,
+            "requirement": "~> 0.5"
+          },
+          "jason": {
+            "app": "jason",
+            "optional": false,
+            "requirement": "~> 1.4"
+          },
+          "owl": {
+            "app": "owl",
+            "optional": false,
+            "requirement": "~> 0.13"
+          },
+          "phoenix_live_view": {
+            "app": "phoenix_live_view",
+            "optional": true,
+            "requirement": "~> 1.2"
+          },
+          "plug": {
+            "app": "plug",
+            "optional": false,
+            "requirement": "~> 1.18 and >= 1.20.3"
+          },
+          "spark": {
+            "app": "spark",
+            "optional": false,
+            "requirement": "~> 2.7"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/mishka_chelekom.ex",
+          "lib/mishka_chelekom/cms_bundle_exporter.ex",
+          "lib/mishka_chelekom/demo_assigns_extractor.ex",
+          "lib/mishka_chelekom/config.ex",
+          "lib/mishka_chelekom/kit/runtime.ex",
+          "lib/mishka_chelekom/kit/catalog.ex",
+          "lib/mishka_chelekom/generators/import_macro.ex",
+          "lib/mishka_chelekom/generators/assets.ex",
+          "lib/mishka_chelekom/generators/core.ex",
+          "lib/mishka_chelekom/generators/npm.ex",
+          "lib/mishka_chelekom/generators/mob.ex",
+          "lib/mishka_chelekom/cms_bundle/npm.ex",
+          "lib/mishka_chelekom/cms_bundle/editor_hints.ex",
+          "lib/mishka_chelekom/cms_bundle/showcase.ex",
+          "lib/mishka_chelekom/cms_bundle/heex.ex",
+          "lib/mishka_chelekom/cms_bundle/icons.ex",
+          "lib/mishka_chelekom/cms_bundle/examples.ex",
+          "lib/mishka_chelekom/cms_bundle/discriminators.ex",
+          "lib/mishka_chelekom/cms_bundle/docs_page.ex",
+          "lib/mishka_chelekom/mcp/supervisor.ex",
+          "lib/mishka_chelekom/mcp/component_config.ex",
+          "lib/mishka_chelekom/mcp/path_helper.ex",
+          "lib/mishka_chelekom/mcp/resources/get_config.ex",
+          "lib/mishka_chelekom/mcp/resources/list_headless_components.ex",
+          "lib/mishka_chelekom/mcp/resources/list_components.ex",
+          "lib/mishka_chelekom/mcp/resources/list_css_variables.ex",
+          "lib/mishka_chelekom/mcp/tools/get_mix_task_info.ex",
+          "lib/mishka_chelekom/mcp/tools/get_js_hook_info.ex",
+          "lib/mishka_chelekom/mcp/tools/validate_config.ex",
+          "lib/mishka_chelekom/mcp/tools/get_example.ex",
+          "lib/mishka_chelekom/mcp/tools/get_component_info.ex",
+          "lib/mishka_chelekom/mcp/tools/update_config.ex",
+          "lib/mishka_chelekom/mcp/tools/get_docs.ex",
+          "lib/mishka_chelekom/mcp/tools/generate_components.ex",
+          "lib/mishka_chelekom/generators/mob/registry.ex",
+          "lib/mishka_chelekom/kit/transformers/generate.ex",
+          "lib/mishka_chelekom/kit/verifiers/catalog.ex",
+          "lib/mix/tasks/mishka.ui.gen.mob.kit.ex",
+          "lib/mix/tasks/mishka.ui.export.ex",
+          "lib/mix/tasks/mishka.ui.gen.components.ex",
+          "lib/mix/tasks/mishka.ui.gen.headless.components.ex",
+          "lib/mix/tasks/mishka.ui.gen.kit.ex",
+          "lib/mix/tasks/mishka.ui.gen.headless.ex",
+          "lib/mix/tasks/mishka.ui.uninstall.ex",
+          "lib/mix/tasks/mishka.mcp.setup.ex",
+          "lib/mix/tasks/mishka.mcp.server.ex",
+          "lib/mix/tasks/mishka.assets.deps.ex",
+          "lib/mix/tasks/mishka.mob.sync.ex",
+          "lib/mix/tasks/mishka.ui.add.ex",
+          "lib/mix/tasks/mishka.ui.css.config.ex",
+          "lib/mix/tasks/mishka.ui.gen.mob.ex",
+          "lib/mix/tasks/mishka.ui.gen.component.ex",
+          "lib/mix/tasks/mishka.ui.gen.mob.components.ex"
+        ],
+        "notice": []
+      },
+      "0.0.11-alpha.4": {
+        "tag": "6dd7a243759b3386783f225595dc9f53b5305eca",
+        "published": "2026-11-05T15:34:15.328299Z",
+        "sha256": "70926511a0fbbf7a1f92beb78d6b91f5b6ca211adb216c45b02615d8b532dc3b",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.18",
+        "requirements": {
+          "anubis_mcp": {
+            "app": "anubis_mcp",
+            "optional": false,
+            "requirement": "~> 2.0"
+          },
+          "bandit": {
+            "app": "bandit",
+            "optional": true,
+            "requirement": "~> 1.12"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1"
+          },
+          "igniter": {
+            "app": "igniter",
+            "optional": false,
+            "requirement": "~> 0.6 and >= 0.8.4"
+          },
+          "igniter_css": {
+            "app": "igniter_css",
+            "optional": false,
+            "requirement": "~> 1.1 and >= 1.1.1"
+          },
+          "igniter_js": {
+            "app": "igniter_js",
+            "optional": false,
+            "requirement": "~> 0.5 and >= 0.5.2"
+          },
+          "jason": {
+            "app": "jason",
+            "optional": false,
+            "requirement": "~> 1.4"
+          },
+          "owl": {
+            "app": "owl",
+            "optional": false,
+            "requirement": "~> 0.13"
+          },
+          "phoenix_live_view": {
+            "app": "phoenix_live_view",
+            "optional": true,
+            "requirement": "~> 1.2"
+          },
+          "plug": {
+            "app": "plug",
+            "optional": false,
+            "requirement": "~> 1.18 and >= 1.20.3"
+          },
+          "spark": {
+            "app": "spark",
+            "optional": false,
+            "requirement": "~> 2.7"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/mishka_chelekom/generators/import_macro.ex",
+          "lib/mishka_chelekom/generators/mob.ex",
+          "lib/mix/tasks/mishka.ui.gen.headless.components.ex",
+          "lib/mix/tasks/mishka.ui.uninstall.ex"
+        ],
+        "notice": []
+      }
+    }
+  },
+  "mishka_installer": {
+    "head": "3dc6ac557c015db1d826a0e58399202c9ccbaf0c",
+    "branch": "master",
+    "date": "2026-12-12",
+    "tagged": {
+      "0.0.2": "9ca5e42c70cd30f4e46d9ce432cafc6606464b42",
+      "0.0.3": "2ba83e00cc007e3fbf9b127f3b718467b24dd630",
+      "0.0.4": "1166f935f3673ebc2c3d7560c55688040a3ec149",
+      "0.0.5": "f8e4e019419618fa02bef67ea02f5773aee50ed5",
+      "0.1.0": "974896319031dc355bca7b57ed6e3dc2d2e5b482",
+      "0.1.1": "c056b723fe20a5e6285afb99d2ea96040ca7efd0",
+      "0.1.3": "a8fde212d22b690d37f5ae4ed42d750bf6294fc7",
+      "0.1.4": "8ae767e4537a5cbe8734bb4d555457f970e862db",
+      "0.1.5": "44ec6c90eb6d9708b910dc6b31e123c5b963619d",
+      "v0.1.10": "6a6857458ba2f9f2533432bfb57d66ec5ad7963e",
+      "v0.1.11": "69fe1207ab3ec7328ccfa99862f9996379533130",
+      "v0.1.12": "4826670dfceda952ce3564caebdb194d70a0b754",
+      "v0.1.14": "55e82d4f72bc329891e5c7420b7b988831ca8a39",
+      "v0.1.15": "e226e209ec831cc19fa8c6763f59fa3a2815f11e",
+      "v0.1.17": "e6d25c0bf2732c355148290955b8a21be91ca19b",
+      "v0.1.18": "efc9ad02bac09845fb6f428effb85ee47ba94b20",
+      "v0.1.6": "aade1549078bd8834bf2f4aa65eaf69ccb4bc969",
+      "v0.1.7": "a0a2c0f83ac5811c5b365597453d786caa316dc4",
+      "v0.1.8": "ee229b1d9b3afc2d97083d7262ebeb75e5aca5f3"
+    },
+    "releases": {
+      "0.1.18": {
+        "tag": "efc9ad02bac09845fb6f428effb85ee47ba94b20",
+        "published": "2026-11-25T16:32:57.838764Z",
+        "sha256": "253d0441e6f62f1bec429926ad575b7549ac904a2611daee58bf92d46ce6bdaf",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.17",
+        "requirements": {
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1.11"
+          },
+          "libgraph": {
+            "app": "libgraph",
+            "optional": false,
+            "requirement": "~> 0.16"
+          },
+          "phoenix_pubsub": {
+            "app": "phoenix_pubsub",
+            "optional": false,
+            "requirement": "~> 2.3"
+          },
+          "plug": {
+            "app": "plug",
+            "optional": false,
+            "requirement": "~> 1.20"
+          },
+          "req": {
+            "app": "req",
+            "optional": false,
+            "requirement": "~> 0.7"
+          },
+          "telemetry": {
+            "app": "telemetry",
+            "optional": false,
+            "requirement": "~> 1.4"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/application.ex",
+          "lib/event/event_handler.ex",
+          "lib/event/event.ex"
+        ],
+        "notice": []
+      }
+    }
+  },
+  "mishka_cms_migration": {
+    "head": "418b5e39a9a41790d94a135086a8307d326e35a7",
+    "branch": "master",
+    "date": "2026-12-05",
+    "tagged": {
+      "v0.0.4": "4bba466a5b01054aa50349e890fe186ca0d85331",
+      "v0.0.5": "7d044d0ef96af8c357747d4d8f2c278639761d02"
+    },
+    "releases": {
+      "0.0.5": {
+        "tag": "7d044d0ef96af8c357747d4d8f2c278639761d02",
+        "published": "2026-11-25T22:14:52.812540Z",
+        "sha256": "e1738bce83e1ca17741d6400419a0c635f8b83d20262aa798efcbe65c24115a4",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.20",
+        "requirements": {
+          "ash": {
+            "app": "ash",
+            "optional": false,
+            "requirement": "~> 3.37"
+          },
+          "ash_oban": {
+            "app": "ash_oban",
+            "optional": false,
+            "requirement": "~> 0.10.3"
+          },
+          "ash_phoenix": {
+            "app": "ash_phoenix",
+            "optional": false,
+            "requirement": "~> 2.3"
+          },
+          "ash_postgres": {
+            "app": "ash_postgres",
+            "optional": false,
+            "requirement": "~> 2.15"
+          },
+          "decimal": {
+            "app": "decimal",
+            "optional": false,
+            "requirement": "~> 3.2"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1.11"
+          },
+          "lazy_html": {
+            "app": "lazy_html",
+            "optional": false,
+            "requirement": "~> 0.1"
+          },
+          "mishka_blog": {
+            "app": "mishka_blog",
+            "optional": true,
+            "requirement": "~> 0.0.4"
+          },
+          "mishka_cms_core": {
+            "app": "mishka_cms_core",
+            "optional": false,
+            "requirement": "~> 0.0.7"
+          },
+          "mishka_gervaz": {
+            "app": "mishka_gervaz",
+            "optional": false,
+            "requirement": "~> 0.0.13"
+          },
+          "mishka_installer": {
+            "app": "mishka_installer",
+            "optional": false,
+            "requirement": "~> 0.1.18"
+          },
+          "mishka_slug": {
+            "app": "mishka_slug",
+            "optional": false,
+            "requirement": "~> 0.0.3"
+          },
+          "oban": {
+            "app": "oban",
+            "optional": false,
+            "requirement": "~> 2.24"
+          },
+          "req": {
+            "app": "req",
+            "optional": false,
+            "requirement": "~> 0.7"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [
+          "lib/mishka_cms_migration_web/live/admin/dashboard/import_steps.ex",
+          "lib/mishka_cms_migration_web/live/admin/dashboard/item/decisions.ex",
+          "lib/mishka_cms_migration/resources/migration_run.ex",
+          "lib/mishka_cms_migration/targets/cms_setting.ex",
+          "lib/mishka_cms_migration/sources/__wordpress/permalinks.ex",
+          "lib/mishka_cms_migration/sources/__wordpress/addresses.ex",
+          "lib/mishka_cms_migration/resources/__changes/choices.ex"
+        ],
+        "notice": []
+      }
+    }
+  },
+  "mishka_slug": {
+    "head": "0e25bb2b97c9f1e8ea51211b8e0932b34d8177f6",
+    "branch": "master",
+    "date": "2026-12-04",
+    "tagged": {
+      "v0.0.1": "e7b7785412d4fb6598e77cf47ff8b012c42d4721",
+      "v0.0.3": "ad65257f8e876771aad24f696e4db8745f19251d",
+      "v0.0.4": "0e25bb2b97c9f1e8ea51211b8e0932b34d8177f6"
+    },
+    "releases": {
+      "0.0.4": {
+        "tag": "0e25bb2b97c9f1e8ea51211b8e0932b34d8177f6",
+        "published": "2026-12-04T16:32:50.277184Z",
+        "sha256": "555a64304f4a751fbe2e102bc791a4fd1fa033572be83ad55d941fddc72089d9",
+        "licences": [
+          "Apache-2.0"
+        ],
+        "elixir": "~> 1.20",
+        "requirements": {
+          "ash": {
+            "app": "ash",
+            "optional": true,
+            "requirement": "~> 3.39 and >= 3.39.1"
+          },
+          "gettext": {
+            "app": "gettext",
+            "optional": false,
+            "requirement": "~> 1.0"
+          },
+          "guarded_struct": {
+            "app": "guarded_struct",
+            "optional": false,
+            "requirement": "~> 0.1.11"
+          },
+          "stream_data": {
+            "app": "stream_data",
+            "optional": true,
+            "requirement": "~> 1.4"
+          }
+        },
+        "retirement": null,
+        "advisories": [],
+        "changed_lib": [],
+        "notice": []
+      }
+    }
+  }
+}
