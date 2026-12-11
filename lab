@@ -14,7 +14,7 @@ mode=$1; shift
 umask 077
 tag="publab2-$(printf '%s' "$PWD" | sha256sum | cut -c1-12)-$MIX_ENV"
 if [[ "$MIX_ENV" == test && "${LAB_VERIFIER:-}" == independent ]]; then tag="$tag-review"; fi
-if [[ "$mode" == browser ]]; then tag="$tag-browser"; fi
+if [[ "$mode" == browser ]]; then tag="$tag-browser-v2"; fi
 dir="/tmp/$tag-$UID"
 mkdir -p "$dir"
 [[ ! -L "$dir" && "$(stat -c %u:%a "$dir")" == "$UID:700" ]] || exit 3

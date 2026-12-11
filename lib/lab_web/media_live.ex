@@ -7,6 +7,7 @@ defmodule LabWeb.MediaLive do
        socket
        |> load_library()
        |> assign(:recovering, false)
+       |> assign(:fields, %{})
        |> assign(:error, nil)
        |> allow_upload(:image, accept: ~w(.png), max_entries: 1, max_file_size: 5_000_000)}
     else
@@ -20,7 +21,7 @@ defmodule LabWeb.MediaLive do
   end
 
   def handle_event("validate", %{"media" => params}, socket),
-    do: {:noreply, assign(socket, :recovering, params["kind"] == "recover")}
+    do: {:noreply, assign(socket, fields: params, recovering: params["kind"] == "recover")}
 
   def handle_event("validate", _, socket), do: {:noreply, socket}
 
@@ -58,7 +59,7 @@ defmodule LabWeb.MediaLive do
 
     case results do
       [{:ok, _}] ->
-        {:noreply, socket |> load_library() |> assign(:error, nil)}
+        {:noreply, socket |> load_library() |> assign(error: nil, fields: %{}, recovering: false)}
 
       _ ->
         {:noreply, assign(socket, :error, "Upload failed. Check the PNG and all fields.")}
@@ -92,17 +93,27 @@ defmodule LabWeb.MediaLive do
       <p :if={@error} role="alert">{@error}</p>
       <section :if={@actor.role == :editor} class="panel">
         <h2>{t(@lang, "Add an image", "Voeg 'n beeld by")}</h2>
-        <form phx-change="validate" phx-submit="upload" class="stack">
+        <form id="media-upload" phx-change="validate" phx-submit="upload" class="stack">
           <label for={@uploads.image.ref}>PNG</label><.live_file_input upload={@uploads.image} />
           <p :for={error <- upload_errors(@uploads.image)} role="alert">{inspect(error)}</p>
           <label>{t(@lang, "Source image", "Bronbeeld")}<select name="media[parent_id]"><option value="">
             {t(@lang, "New master", "Nuwe meester")}
-          </option><option :for={a <- @assets} :if={a.status != :withdrawn} value={a.id}>
+          </option><option
+            :for={a <- @assets}
+            :if={a.status != :withdrawn}
+            value={a.id}
+            selected={@fields["parent_id"] == a.id}
+          >
             {a.alt_en} / {a.status} / {String.slice(a.id, 0, 6)}
           </option></select></label>
-          <label>{t(@lang, "If a source is selected", "Indien ’n bron gekies is")}<select name="media[kind]"><option value="version">
+          <label>{t(@lang, "If a source is selected", "Indien ’n bron gekies is")}<select name="media[kind]"><option
+            value="version"
+            selected={@fields["kind"] == "version"}
+          >
             {t(@lang, "New version", "Nuwe weergawe")}
-          </option><option value="derivative">{t(@lang, "Derivative", "Afgeleide beeld")}</option><option value="recover">
+          </option><option value="derivative" selected={@fields["kind"] == "derivative"}>
+            {t(@lang, "Derivative", "Afgeleide beeld")}
+          </option><option value="recover" selected={@fields["kind"] == "recover"}>
             {t(@lang, "Restore original PNG", "Herstel oorspronklike PNG")}
           </option></select></label>
           <p :if={@recovering}>
@@ -112,11 +123,26 @@ defmodule LabWeb.MediaLive do
               "Kies ’n mislukte bron en die oorspronklike lêer. Metadata bly onveranderd."
             )}
           </p><label>English alt text
-          <input name="media[alt_en]" required={!@recovering} maxlength="1000" /></label>
+          <input
+            name="media[alt_en]"
+            value={@fields["alt_en"]}
+            required={!@recovering}
+            maxlength="1000"
+          /></label>
           <label>Afrikaanse alt-teks
-          <input name="media[alt_af]" required={!@recovering} maxlength="1000" /></label>
+          <input
+            name="media[alt_af]"
+            value={@fields["alt_af"]}
+            required={!@recovering}
+            maxlength="1000"
+          /></label>
           <label>{t(@lang, "Rights", "Regte")}
-          <input name="media[rights]" required={!@recovering} maxlength="1000" /></label>
+          <input
+            name="media[rights]"
+            value={@fields["rights"]}
+            required={!@recovering}
+            maxlength="1000"
+          /></label>
           <button class="btn primary" type="submit">{t(@lang, "Upload", "Laai op")}</button>
         </form>
       </section>
