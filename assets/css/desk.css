@@ -1,0 +1,28 @@
+/* Hallmark · shape: app screen · theme: Furrow (pinned) · signature: review queue */
+/* critique: prioritise readable status and actions across narrow and wide screens. */
+.desk { max-width: 80rem; margin-inline: auto; gap: 2rem; }
+.desk h1, .desk h2 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+.desk-head, .desk-list-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.desk-head h1, .desk-list h2, .desk-create h2 { margin: 0; }
+.desk-head p { margin-bottom: 0; }
+.desk-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+.desk-overview a { display: grid; gap: .4rem; padding: 1.5rem; color: var(--ink); text-decoration: none; border-inline-end: 1px solid var(--line); }
+.desk-overview a:last-child { border: 0; }
+.desk-overview strong { font-size: 2.25rem; line-height: 1; }
+.desk-overview span, .desk-rows time { color: var(--muted); }
+.desk-create { padding: 1.5rem; }
+.desk-create-form, .desk-filters { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; }
+.desk-create-form { margin-top: 1rem; }
+.desk label { display: grid; gap: .35rem; }
+.desk input, .desk select { min-height: 2.7rem; max-width: 100%; padding: .5rem .7rem; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); font: inherit; }
+.desk input:focus-visible, .desk select:focus-visible, .desk a:focus-visible, .desk button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.desk-drafts ul, .desk-rows { list-style: none; padding: 0; margin: 1rem 0; border-top: 1px solid var(--line); }
+.desk-drafts li, .desk-rows li { display: flex; justify-content: space-between; align-items: start; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.desk-rows a, .desk-drafts a { color: var(--ink); font-weight: 600; }
+.desk-rows p { margin: .35rem 0 0; }
+.desk-locales { color: var(--muted); font-size: .9rem; }
+.desk-row-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.desk-pagination { display: flex; gap: 1rem; align-items: center; justify-content: end; }
+@media (max-width: 40rem) { .desk-overview a { padding: 1rem .5rem; } .desk-overview strong { font-size: 1.7rem; } .desk-rows li { flex-direction: column; } .desk-create-form label, .desk-filters label { flex: 1 1 100%; } }
+
+.desk button:active, .desk a:active { opacity: .75; }
