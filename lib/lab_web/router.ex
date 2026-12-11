@@ -44,6 +44,10 @@ defmodule LabWeb.Router do
 
     live_session :staff, on_mount: [{LabWeb.Session, :staff}], layout: {LabWeb.Layouts, :app} do
       live("/", DeskLive, :overview)
+      live("/posts", DeskLive, :posts)
+      live("/pages", DeskLive, :pages)
+      live("/workspace/:area", WorkspaceLive, :demo)
+      live("/settings", WorkspaceLive, :settings)
       live("/library", DeskLive, :library)
       live("/queue", DeskLive, :queue)
       live("/calendar", DeskLive, :calendar)

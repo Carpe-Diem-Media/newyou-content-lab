@@ -17,10 +17,12 @@ defmodule LabWeb.SessionController do
 
           is_binary(path) and
               Regex.match?(
-                ~r{\A/(?:library|queue|calendar|history|media|(?:edit|versions)/[a-f0-9-]+)?\z},
+                ~r{\A/(?:posts|pages|settings|workspace/[a-z-]+|library|queue|calendar|history|media|(?:edit|versions)/[a-f0-9-]+)?\z},
                 path
               ) ->
-            path
+            if String.starts_with?(path, ["/versions/", "/edit/"]) && is_binary(params["from"]),
+              do: LabWeb.Admin.link(path, LabWeb.Admin.origin(params["from"])),
+              else: path
 
           true ->
             "/"
@@ -55,10 +57,17 @@ defmodule LabWeb.Session do
           :version -> "/versions/" <> params["id"]
           :edit -> "/edit/" <> params["id"]
           :overview -> "/"
+          :demo -> "/workspace/" <> params["area"]
           other -> "/#{other}"
         end
 
-      {:cont, assign(socket, actor: actor, lang: session["lang"] || "en", return_path: path)}
+      {:cont,
+       assign(socket,
+         actor: actor,
+         lang: session["lang"] || "en",
+         return_path: path,
+         area: if(socket.assigns.live_action == :demo, do: params["area"], else: "content")
+       )}
     end
   end
 end

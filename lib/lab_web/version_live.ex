@@ -4,7 +4,7 @@ defmodule LabWeb.VersionLive do
   @decisions %{"approve" => :approve, "reject" => :reject, "changes" => :request_changes}
   @locales %{"en" => "en", "af" => "af"}
 
-  def mount(%{"id" => id}, _, socket) do
+  def mount(%{"id" => id} = params, _, socket) do
     actor = socket.assigns.actor
 
     with {:ok, _} <- Ecto.UUID.cast(id),
@@ -17,7 +17,16 @@ defmodule LabWeb.VersionLive do
         end
 
       if connected?(socket), do: :timer.send_interval(5000, :refresh)
-      {:ok, socket |> assign(version: version, locale: lang) |> refresh()}
+
+      {:ok,
+       socket
+       |> assign(
+         version: version,
+         locale: lang,
+         origin: LabWeb.Admin.origin(params["from"] || "/queue"),
+         narrow: false
+       )
+       |> refresh()}
     else
       _ -> {:ok, redirect(socket, to: "/library")}
     end
@@ -32,6 +41,8 @@ defmodule LabWeb.VersionLive do
   end
 
   def handle_info(:refresh, socket), do: {:noreply, refresh(socket)}
+
+  def handle_event("width", _, socket), do: {:noreply, update(socket, :narrow, &(!&1))}
 
   def handle_event("locale", %{"locale" => locale}, socket) when is_map_key(@locales, locale),
     do: {:noreply, assign(socket, locale: locale)}
@@ -98,15 +109,23 @@ defmodule LabWeb.VersionLive do
     ~H"""
     <div class="page-head">
       <div class="stack">
-        <a href="/queue">{t(@lang, "Work queue", "Werklys")}</a>
+        <a id="origin" class="back" href={@origin}><LabWeb.Admin.icon name="back" />{t(
+          @lang,
+          "Back to inventory",
+          "Terug na lys"
+        )}</a>
         <h1>{@version.title}</h1>
         <div class="row">
-          <span class="badge">{label(@summary.state, @lang)}</span>
+          <span class="badge" data-state={@summary.state}>{label(@summary.state, @lang)}</span>
           <span>{t(@lang, "Revision", "Weergawe")} {@version.revision}</span>
           <span>{t(@lang, "Risk", "Risiko")} {label(@version.risk, @lang)}</span>
         </div>
       </div>
-      <a :if={@actor.role == :editor} class="btn" href={"/edit/#{@version.article_id}"}>{t(
+      <a
+        :if={@actor.role == :editor}
+        class="btn"
+        href={LabWeb.Admin.link("/edit/#{@version.article_id}", @origin)}
+      >{t(
         @lang,
         "Edit successor",
         "Wysig opvolger"
@@ -124,8 +143,11 @@ defmodule LabWeb.VersionLive do
             phx-value-locale={code}
             aria-pressed={@locale == code}
           >{name}</button>
+          <button id="exact-width" phx-click="width" aria-pressed={to_string(@narrow)}>{if @narrow,
+            do: t(@lang, "Wide", "Wyd"),
+            else: t(@lang, "Narrow", "Smal")}</button>
         </div>
-        <article class="sheet" lang={@locale}>
+        <article class={["sheet", @narrow && "is-narrow"]} lang={@locale}>
           <LabWeb.Blocks.render_blocks
             blocks={if @locale == "en", do: @version.en, else: @version.af}
             article_id={@version.article_id}
@@ -175,6 +197,7 @@ defmodule LabWeb.VersionLive do
             )}</button>
           </form>
           <div :if={@actor.role == :publisher} class="stack">
+            <h2>{t(@lang, "Publication", "Publikasie")}</h2>
             <button
               :if={@summary.state == :approved}
               type="button"
@@ -246,7 +269,10 @@ defmodule LabWeb.VersionLive do
           {t(@lang, "Awaiting first review.", "Wag vir eerste beoordeling.")}
         </p>
         <div :for={event <- @events} class="entry">
-          <a href={"/versions/#{event.version_id}"}>{label(event.kind, @lang)}</a>
+          <a href={LabWeb.Admin.link("/versions/#{event.version_id}", @origin)}>{label(
+            event.kind,
+            @lang
+          )}</a>
           <p>{event.actor_id} / {stamp(event.inserted_at)}</p>
           <p :if={event.reason}>{event.reason}</p>
         </div>
