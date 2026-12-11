@@ -1,0 +1,10 @@
+d373545d2d91ff4553e421e6444a08aca08f4fe0
+erlang 29.1.2
+elixir 1.20.5-otp-29
+node 26.2.0
+Erlang/OTP 29 [erts-17.1.1] [source] [64-bit] [smp:24:24] [ds:24:24:10] [async-threads:1] [jit:ns]
+
+Elixir 1.20.5 (compiled with Erlang/OTP 29)
+Format passed
+Compiling 29 files (.ex)
+Generated lab app

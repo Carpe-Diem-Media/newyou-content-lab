@@ -1,0 +1,6 @@
+render tier: 5 screenshots in /home/jcschoeman96/projects/research/NewYou/folio_admin/.hallmark/shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+assets/css/app.css
+  WARN 3 :71 side stripe border-left: 3px solid var(--accent) on .rendered-blocks blockquote | fix: Hairline all round, none, or an accent square
+http://localhost:4368/
+  WARN F19 :1 [1440px] 4 font weights in running use (400, 500, 600, 700) | fix: Three weights at most, display and body together, picked as extremes
+sloplint: 0 FAIL, 2 WARN across 7 file(s) and 1 URL(s).
