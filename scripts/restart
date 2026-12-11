@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p tmp
+file=$(mktemp "$PWD/tmp/restart.XXXXXX")
+for phase in prepare activate withdraw verify; do
+  ./lab probe run scripts/restart.exs "$phase" "$file"
+done

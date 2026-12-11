@@ -15,10 +15,11 @@ defmodule LabWeb.SessionController do
           not Lab.Actor.staff?(actor) ->
             "/reading"
 
-          Regex.match?(
-            ~r{\A/(?:library|queue|calendar|history|media|(?:edit|versions)/[a-f0-9-]+)?\z},
-            path
-          ) ->
+          is_binary(path) and
+              Regex.match?(
+                ~r{\A/(?:library|queue|calendar|history|media|(?:edit|versions)/[a-f0-9-]+)?\z},
+                path
+              ) ->
             path
 
           true ->

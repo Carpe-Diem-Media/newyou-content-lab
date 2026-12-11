@@ -78,9 +78,32 @@ defmodule Lab.Media do
     end
   end
 
+  def library(actor) do
+    if Lab.Actor.staff?(actor) do
+      Asset
+      |> Ash.Query.sort(inserted_at: :desc)
+      |> Ash.Query.deselect([:bytes])
+      |> Ash.read!(actor: actor)
+    else
+      []
+    end
+  end
+
+  def usage(actor) do
+    for article <- Lab.Content.list(actor),
+        version <- Lab.Content.versions(actor, article.id),
+        id <- references(version),
+        reduce: %{} do
+      acc -> Map.update(acc, id, [version], fn old -> [version | old] end)
+    end
+  end
+
   def list(actor) do
     if Lab.Actor.staff?(actor) do
-      case Asset |> Ash.Query.filter(status == :usable) |> Ash.read(actor: actor) do
+      case Asset
+           |> Ash.Query.filter(status == :usable)
+           |> Ash.Query.deselect([:bytes])
+           |> Ash.read(actor: actor) do
         {:ok, assets} -> assets
         _ -> []
       end

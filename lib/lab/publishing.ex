@@ -6,6 +6,7 @@ defmodule Lab.Publishing do
   resources do
     resource Entry
     resource Event
+    resource Lab.Publishing.Queue
   end
 
   @staff [:editor, :reviewer_en, :reviewer_af, :approver, :publisher]
@@ -87,6 +88,18 @@ defmodule Lab.Publishing do
 
   def publish(_, _), do: {:error, :forbidden}
 
+  def correct(%{role: :publisher} = actor, version_id, reason) when is_binary(reason) do
+    change(actor, version_id, fn v, a, e ->
+      if String.trim(reason) != "" and active_entry(actor, v.article_id) != nil do
+        activate(actor, v, a, e, [:approved], reason)
+      else
+        {:error, :no_correction_target}
+      end
+    end)
+  end
+
+  def correct(_, _, _), do: {:error, :forbidden}
+
   def schedule(%{role: :publisher} = actor, version_id, %DateTime{} = due_at) do
     if DateTime.compare(due_at, DateTime.utc_now()) != :gt do
       {:error, :invalid_due_at}
@@ -98,7 +111,7 @@ defmodule Lab.Publishing do
             entry,
             %{state: :scheduled, due_at: due_at, reason: nil},
             :scheduled,
-            nil
+            DateTime.to_iso8601(due_at)
           )
         else
           {:error, :invalid_state}
@@ -189,7 +202,8 @@ defmodule Lab.Publishing do
   def library(_, _), do: []
 
   def deliver(%{role: :participant}, article_id, locale) when locale in ["en", "af"] do
-    with %{} = entry <- active_entry(@worker, article_id),
+    with {:ok, uuid} <- Ecto.UUID.cast(article_id),
+         %{} = entry <- active_entry(@worker, uuid),
          {:ok, version} <- Lab.Content.version(@worker, entry.version_id),
          true <- Lab.Media.eligible?(version) do
       {:ok,
@@ -205,7 +219,7 @@ defmodule Lab.Publishing do
 
   def deliver(_, _, _), do: {:error, :forbidden}
 
-  defp activate(actor, version, article, entry, allowed) do
+  defp activate(actor, version, article, entry, allowed, correction \\ nil) do
     cond do
       entry.state not in allowed or not approved?(version, entry.approvals) ->
         {:error, :invalid_state}
@@ -243,7 +257,13 @@ defmodule Lab.Publishing do
             end
         end
 
-        persist(actor, entry, %{state: :published, due_at: nil, reason: nil}, :published, nil)
+        persist(
+          actor,
+          entry,
+          %{state: :published, due_at: nil, reason: correction},
+          if(correction, do: :correction, else: :published),
+          correction
+        )
     end
   end
 

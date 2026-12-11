@@ -25,6 +25,7 @@ defmodule LabWeb.VersionLive do
 
   defp refresh(%{assigns: %{actor: actor, version: v}} = socket) do
     assign(socket,
+      previous: match?({:ok, _}, Publishing.active(actor, v.article_id)),
       summary: Publishing.summary(actor, v.id),
       events: Publishing.history(actor, v.article_id)
     )
@@ -46,6 +47,9 @@ defmodule LabWeb.VersionLive do
       case params["command"] do
         op when is_map_key(@decisions, op) ->
           Publishing.decide(a, v.id, @decisions[op], note)
+
+        "correct" when note != "" ->
+          Lab.Publishing.correct(a, v.id, note)
 
         "publish" ->
           Publishing.publish(a, v.id)
@@ -152,9 +156,7 @@ defmodule LabWeb.VersionLive do
           <p :if={@summary.due_at}>{t(@lang, "Scheduled", "Geskeduleer")} {stamp(@summary.due_at)}</p>
           <p :if={@summary.reason} class="muted">{@summary.reason}</p>
           <form
-            :if={
-              @actor.role in [:reviewer_en, :reviewer_af, :approver] and @summary.state == :submitted
-            }
+            :if={LabWeb.Desk.Data.assigned?(@actor, %{version: @version, summary: @summary})}
             class="stack"
             phx-submit="act"
             id="review-decision"
@@ -181,6 +183,25 @@ defmodule LabWeb.VersionLive do
               phx-value-command="publish"
               id="publish"
             >{t(@lang, "Publish now", "Publiseer nou")}</button>
+            <form
+              :if={@summary.state == :approved and @previous}
+              phx-submit="act"
+              class="stack"
+              id="correction"
+            >
+              <input type="hidden" name="command" value="correct" />
+              <label for="correction-note">{t(
+                @lang,
+                "Correction to the live edition",
+                "Regstelling van die huidige uitgawe"
+              )}</label>
+              <input id="correction-note" name="note" required maxlength="500" />
+              <button type="submit" class="btn">{t(
+                @lang,
+                "Publish correction",
+                "Publiseer regstelling"
+              )}</button>
+            </form>
             <form
               :if={@summary.state in [:approved, :scheduled]}
               phx-submit="act"

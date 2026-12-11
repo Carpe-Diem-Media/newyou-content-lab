@@ -4,29 +4,25 @@ cd "$(dirname "$0")"
 export ERL_FLAGS="${ERL_FLAGS:-+S 4:4}"
 case ${1:-} in
  prepare)
-   base="$HOME/projects/research/NewYou/content_lab"
-   if [[ "$PWD" != "$base" && -d "$base/_build/test" && ! -d deps ]] && cmp -s mix.lock "$base/mix.lock"; then
-     mkdir -p _build
-     cp -a --reflink=auto "$base/deps" .
-     cp -a --reflink=auto "$base/_build/test" _build/
-   else
-     mise exec -- mix deps.get --check-locked
-   fi
+   mise exec -- mix deps.get --check-locked
    exit;;
- test|probe) export MIX_ENV=test;;
+ test|probe|browser) export MIX_ENV=test;;
  start|seed|setup) export MIX_ENV=dev;;
- *) echo 'Usage: ./lab prepare|setup|seed|start|test [test args]|probe [mix task]'; exit 2;;
+ *) echo 'Usage: ./lab prepare|setup|seed|start|browser|test [test args]|probe [mix task]'; exit 2;;
 esac
 mode=$1; shift
 umask 077
 tag="publab2-$(printf '%s' "$PWD" | sha256sum | cut -c1-12)-$MIX_ENV"
 if [[ "$MIX_ENV" == test && "${LAB_VERIFIER:-}" == independent ]]; then tag="$tag-review"; fi
+if [[ "$mode" == browser ]]; then tag="$tag-browser"; fi
 dir="/tmp/$tag-$UID"
-mkdir -p "$dir/socket"
+mkdir -p "$dir"
 [[ ! -L "$dir" && "$(stat -c %u:%a "$dir")" == "$UID:700" ]] || exit 3
+mkdir -p "$dir/socket"
+[[ ! -L "$dir/socket" ]] || exit 3
+chmod 777 "$dir/socket"
 export LAB_SOCKET="$dir/socket"
 if ! docker inspect "$tag" >/dev/null 2>&1; then
-  chmod 777 "$dir/socket"
   docker run --detach --name "$tag" --label "lab.root=$PWD/$MIX_ENV" --network none --shm-size 64m \
     --mount "type=bind,src=$dir/socket,dst=/lab" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB="lab_$MIX_ENV" \
     postgres:18.6 -c listen_addresses='' -c unix_socket_directories=/lab,/var/run/postgresql >/dev/null
@@ -44,6 +40,7 @@ SQL
 [[ "$(docker exec "$tag" psql -h /lab -U lab -d "lab_$MIX_ENV" -Atc "select current_database() || ':' || current_user from pg_roles where rolname=current_user and not rolsuper and not rolcreatedb")" == "lab_$MIX_ENV:lab" ]] || exit 5
 mise exec -- mix ecto.migrate --quiet
 case "$mode" in
+ browser) mise exec -- mix assets.build; mise exec -- mix run priv/repo/seeds.exs; exec mise exec -- mix phx.server;;
  test) exec mise exec -- mix test "$@";;
  probe) exec mise exec -- mix "$@";;
  setup) exec mise exec -- mix assets.build;;

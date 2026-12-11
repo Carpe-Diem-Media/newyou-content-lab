@@ -2,15 +2,6 @@ defmodule LabWeb.Desk.Data do
   @moduledoc false
   @size 12
 
-  def rows(actor) do
-    for article <- Lab.Content.list(actor),
-        version <- Lab.Content.versions(actor, article.id),
-        summary = Lab.Publishing.summary(actor, version.id),
-        is_map(summary) do
-      %{article: article, version: version, summary: summary}
-    end
-  end
-
   def assigned?(%{role: role, id: id}, %{version: version, summary: summary}) do
     scope =
       case role do

@@ -1,50 +1,66 @@
 defmodule LabWeb.DeskLive do
   use LabWeb, :live_view
   alias LabWeb.Desk.Data
+  alias Lab.Publishing.Queue
 
   def mount(_params, _session, socket) do
+    if connected?(socket), do: :timer.send_interval(10000, :refresh)
+
     {:ok,
      assign(socket, search: "", state_filter: "all", page: 1, draft_page: 1, form_error: nil)}
   end
 
+  def handle_info(:refresh, socket), do: {:noreply, refresh(socket)}
+
   def handle_params(params, _uri, socket) do
-    page =
-      case Integer.parse(params["page"] || "1") do
-        {number, ""} -> number
-        _ -> 1
-      end
-
-    {:noreply, refresh(assign(socket, page: page))}
-  end
-
-  def handle_event("filter", params, socket) do
     {:noreply,
-     socket
-     |> assign(search: params["search"] || "", state_filter: params["state"] || "all", page: 1)
-     |> refresh()}
+     refresh(
+       assign(socket,
+         page: number(params["page"]),
+         draft_page: number(params["draft"]),
+         search: field(params["search"]),
+         state_filter: field(params["state"])
+       )
+     )}
   end
 
-  def handle_event("page", %{"number" => number}, socket) do
-    page =
-      case Integer.parse(number) do
-        {n, ""} -> n
-        _ -> 1
-      end
+  defp field(value) when is_binary(value), do: String.slice(value, 0, 120)
+  defp field(_), do: ""
 
-    {:noreply, socket |> assign(page: page) |> refresh()}
+  defp number(value) do
+    case Integer.parse(field(value)) do
+      {n, ""} when n in 1..100_000 -> n
+      _ -> 1
+    end
   end
 
-  def handle_event("draft_page", %{"number" => number}, socket) do
-    page =
-      case Integer.parse(number) do
-        {n, ""} -> n
-        _ -> 1
-      end
+  defp navigate(socket, new) do
+    a = socket.assigns
 
-    {:noreply, socket |> assign(draft_page: page) |> refresh()}
+    query =
+      Map.merge(
+        %{search: a.search, state: a.state_filter, page: a.page, draft: a.draft_page},
+        new
+      )
+
+    {:noreply, push_patch(socket, to: a.return_path <> "?" <> URI.encode_query(query))}
   end
 
-  def handle_event("create", %{"article" => params}, socket) do
+  def handle_event("filter", params, socket),
+    do:
+      navigate(socket, %{
+        search: field(params["search"]),
+        state: field(params["state"]),
+        page: 1,
+        draft: 1
+      })
+
+  def handle_event("page", %{"number" => n}, socket), do: navigate(socket, %{page: number(n)})
+
+  def handle_event("draft_page", %{"number" => n}, socket),
+    do: navigate(socket, %{draft: number(n)})
+
+  def handle_event("create", %{"article" => params}, socket) when is_map(params) do
     risk = if params["risk"] == "elevated", do: :elevated, else: :low
 
     case Lab.Content.create(
@@ -69,57 +85,51 @@ defmodule LabWeb.DeskLive do
     end
   end
 
+  def handle_event(_, _, socket), do: {:noreply, socket}
+
   defp refresh(socket) do
-    actor = socket.assigns.actor
-    articles = Lab.Content.list(actor)
-    rows = Data.rows(actor)
+    a = socket.assigns
+    actor = a.actor
 
-    selected =
-      case socket.assigns.live_action do
-        :queue ->
-          Enum.filter(rows, &Data.assigned?(actor, &1))
+    articles =
+      if a.live_action in [:library, :overview, :history], do: Lab.Content.list(actor), else: []
 
-        :calendar ->
-          Enum.filter(rows, &(&1.summary.state == :scheduled))
-          |> Enum.sort_by(& &1.summary.due_at, DateTime)
+    term = String.downcase(String.trim(a.search))
+    matching = Enum.filter(articles, &String.contains?(String.downcase(&1.title), term))
 
-        :history ->
-          []
-
-        _ ->
-          rows
+    result =
+      if a.live_action == :history do
+        for article <- matching, event <- Lab.Publishing.history(actor, article.id) do
+          %{article: article, event: event}
+        end
+        |> Enum.sort_by(& &1.event.inserted_at, {:desc, DateTime})
+        |> Data.page(a.page)
+      else
+        query = Queue.query(actor, a.live_action, a.search, a.state_filter)
+        {:ok, page} = Queue.page(query, actor, a.page)
+        rows = Enum.map(page.results, &%{article: %{id: &1.article_id}, version: &1, summary: &1})
+        %{entries: rows, page: a.page, pages: max(1, div(page.count + 11, 12))}
       end
 
-    selected = Data.filter(selected, socket.assigns.search, socket.assigns.state_filter)
-
-    history =
-      for article <- articles,
-          event <- Lab.Publishing.history(actor, article.id),
-          do: %{article: article, event: event}
-
-    history = Enum.sort_by(history, & &1.event.inserted_at, {:desc, DateTime})
-
-    history =
-      Enum.filter(history, fn row ->
-        String.contains?(
-          String.downcase(row.article.title),
-          String.downcase(String.trim(socket.assigns.search))
-        )
-      end)
-
-    items = if socket.assigns.live_action == :history, do: history, else: selected
+    counts =
+      if a.live_action == :overview do
+        for view <- [:queue, :calendar], into: %{} do
+          {:ok, page} = Queue.page(Queue.query(actor, view, "", "all"), actor, 1, 1)
+          {view, page.count}
+        end
+      end
 
     assign(socket,
       articles: articles,
-      drafts: Data.page(articles, socket.assigns.draft_page),
-      rows: rows,
-      result: Data.page(items, socket.assigns.page)
+      drafts: Data.page(matching, a.draft_page),
+      counts: counts,
+      result: result
     )
   end
 
   defp title(:overview, l), do: t(l, "Editorial overview", "Redaksionele oorsig")
   defp title(:library, l), do: t(l, "Article library", "Artikelbiblioteek")
-  defp title(:queue, l), do: t(l, "Your review queue", "Jou hersieningslys")
+  defp title(:queue, l), do: t(l, "Your work queue", "Jou werklys")
   defp title(:calendar, l), do: t(l, "Publication calendar", "Publikasiekalender")
   defp title(:history, l), do: t(l, "Publication history", "Publikasiegeskiedenis")
 
@@ -181,12 +191,12 @@ defmodule LabWeb.DeskLive do
         aria-label={t(@lang, "Overview", "Oorsig")}
       >
         <a href="/library"><strong>{length(@articles)}</strong><span>{t(@lang, "Articles", "Artikels")}</span></a>
-        <a href="/queue"><strong>{Enum.count(@rows, &Data.assigned?(@actor, &1))}</strong><span>{t(
+        <a href="/queue"><strong>{@counts.queue}</strong><span>{t(
           @lang,
           "Assigned to you",
           "Aan jou toegewys"
         )}</span></a>
-        <a href="/calendar"><strong>{Enum.count(@rows, &(&1.summary.state == :scheduled))}</strong><span>{t(
+        <a href="/calendar"><strong>{@counts.calendar}</strong><span>{t(
           @lang,
           "Scheduled",
           "Geskeduleer"
@@ -216,7 +226,10 @@ defmodule LabWeb.DeskLive do
               @lang,
               "Revision",
               "Hersiening"
-            )} {article.revision}</span>
+            )} {article.revision} / EN {if article.en == [], do: "–", else: "✓"} / AF {if article.af ==
+                                                                                            [],
+                                                                                          do: "–",
+                                                                                          else: "✓"}</span>
           </li>
         </ul>
         <nav
@@ -289,7 +302,7 @@ defmodule LabWeb.DeskLive do
             <div>
               <a href={"/versions/#{row.event.version_id}"}>{row.article.title}</a><p>
                 {label(row.event.kind, @lang)}
-                <span :if={row.event.reason}>: {row.event.reason}</span>
+                <span> / {row.event.actor_id}</span><span :if={row.event.reason}> / {row.event.reason}</span>
               </p>
             </div><time>{stamp(row.event.inserted_at)}</time>
           </li>
@@ -310,8 +323,8 @@ defmodule LabWeb.DeskLive do
             </div><div class="desk-row-actions">
               <span class="badge" data-state={row.summary.state}>{label(row.summary.state, @lang)}</span><a
                 :if={row.summary.state == :published}
-                href={"/read/#{row.article.id}"}
-              >{t(@lang, "Read", "Lees")}</a>
+                href={"/versions/#{row.version.id}"}
+              >{t(@lang, "Preview", "Voorskou")}</a>
             </div>
           </li>
         </ul>

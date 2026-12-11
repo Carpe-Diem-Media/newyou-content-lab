@@ -3,7 +3,7 @@ defmodule Lab.Application do
 
   def start(_, _) do
     workers =
-      if Application.get_env(:lab, :env) == :dev and
+      if Application.get_env(:lab, :env) in [:dev, :test] and
            Application.get_env(:phoenix, :serve_endpoints, false), do: [Lab.Scheduler], else: []
 
     Supervisor.start_link(

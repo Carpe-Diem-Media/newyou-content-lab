@@ -18,6 +18,7 @@ export default {
     this.over = event => {
       if (!this.dragged) return
       event.preventDefault()
+      event.dataTransfer.dropEffect = "move"
       const node = event.target.closest("[data-node-id]")
       const siblings = () => Array.from(this.el.querySelectorAll(":scope > [data-node-id]"))
       const target = resolveDrop({ x: event.clientX, y: event.clientY }, node, {

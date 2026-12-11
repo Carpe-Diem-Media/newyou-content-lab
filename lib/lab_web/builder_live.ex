@@ -11,6 +11,7 @@ defmodule LabWeb.BuilderLive do
         {:ok,
          assign(socket,
            article: article,
+           images: Lab.Media.list(socket.assigns.actor),
            locale: locale,
            drafts: %{"en" => article.en, "af" => article.af},
            selected: nil,
@@ -42,7 +43,7 @@ defmodule LabWeb.BuilderLive do
     end)
   end
 
-  def handle_event("change", %{"block" => params}, socket) do
+  def handle_event("change", %{"block" => params}, socket) when is_map(params) do
     edit(socket, fn blocks ->
       updated =
         Enum.map(blocks, fn block ->
@@ -155,13 +156,17 @@ defmodule LabWeb.BuilderLive do
     if editor?(socket) do
       {blocks, selected} = fun.(current(socket))
 
-      {:noreply,
-       assign(socket,
-         drafts: Map.put(socket.assigns.drafts, socket.assigns.locale, blocks),
-         selected: selected,
-         dirty: MapSet.put(socket.assigns.dirty, socket.assigns.locale),
-         message: nil
-       )}
+      if length(blocks) > 60 do
+        {:noreply, assign(socket, message: "Limit of 60 blocks per language.")}
+      else
+        {:noreply,
+         assign(socket,
+           drafts: Map.put(socket.assigns.drafts, socket.assigns.locale, blocks),
+           selected: selected,
+           dirty: MapSet.put(socket.assigns.dirty, socket.assigns.locale),
+           message: nil
+         )}
+      end
     else
       {:noreply, socket}
     end
@@ -198,7 +203,7 @@ defmodule LabWeb.BuilderLive do
       <header class="builder-head">
         <div>
           <a href="/library">{t(@lang, "Library", "Biblioteek")}</a><h1>{@article.title}</h1><p class="muted">
-            {t(@lang, "Draft", "Konsep")} · {t(@lang, "Revision", "Hersiening")} {@article.revision}
+            {t(@lang, "Draft", "Konsep")} / {t(@lang, "Revision", "Hersiening")} {@article.revision}
           </p>
         </div>
         <div class="row">
@@ -356,12 +361,13 @@ defmodule LabWeb.BuilderLive do
                 />
               <% end %>
               <%= if @block["type"] == "image" do %>
-                <label for="block-asset">Media asset ID</label><input
-                  id="block-asset"
-                  name="block[asset]"
-                  value={@block["asset"]}
-                  disabled={!@can_edit}
-                /><a href="/media">{t(@lang, "Open media library", "Maak mediabiblioteek oop")}</a>
+                <label for="block-asset">{t(@lang, "Private image", "Privaat beeld")}</label>
+                <select id="block-asset" name="block[asset]" disabled={!@can_edit}>
+                  <option value="">{t(@lang, "Select an image", "Kies ’n beeld")}</option>
+                  <option :for={img <- @images} value={img.id} selected={@block["asset"] == img.id}>
+                    {if @locale == "af", do: img.alt_af, else: img.alt_en}
+                  </option>
+                </select><a href="/media">{t(@lang, "Open media library", "Maak mediabiblioteek oop")}</a>
               <% end %>
             </form>
           <% else %>
