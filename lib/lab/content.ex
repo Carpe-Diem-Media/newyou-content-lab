@@ -20,7 +20,9 @@ defmodule Lab.Content do
       Article
       |> Ash.Changeset.for_create(
         :start_draft,
-        %{kind: kind, title: title, risk: risk, author_id: id}, actor: writer(actor))
+        %{kind: kind, title: title, risk: risk, author_id: id},
+        actor: writer(actor)
+      )
       |> Ash.create(actor: writer(actor))
       |> result()
     end
