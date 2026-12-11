@@ -39,7 +39,7 @@ defmodule Lab.Publishing.Entry do
 
     for command <- [:review, :schedule, :cancel, :activate, :retire] do
       update command do
-        accept [:approvals, :due_at, :reason]
+        accept [:approvals, :due_at, :reason, :correction_reason]
         require_atomic? false
         argument :target, :atom, allow_nil?: false
 
@@ -79,6 +79,7 @@ defmodule Lab.Publishing.Entry do
     attribute :approvals, {:array, :string}, allow_nil?: false, default: [], public?: true
     attribute :due_at, :utc_datetime_usec, public?: true
     attribute :reason, :string, public?: true
+    attribute :correction_reason, :string
     create_timestamp :inserted_at
     update_timestamp :updated_at
   end

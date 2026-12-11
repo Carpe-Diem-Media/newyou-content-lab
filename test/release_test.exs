@@ -61,6 +61,32 @@ defmodule Lab.ReleaseTest do
              Publishing.deliver(Actor.get("participant"), a.id, "en")
   end
 
+  test "failed correction preserves reason after a storage retry" do
+    {:ok, a} = Content.create(@editor, "Correction retry", :low)
+    {:ok, _} = Content.save(@editor, a.id, 0, "en", blocks("One"))
+    {:ok, a} = Content.save(@editor, a.id, 1, "af", blocks("Een"))
+    first = approve(a)
+    {:ok, _} = Publishing.publish(@publisher, first.id)
+    png = File.read!("priv/repo/sample.png")
+
+    {:ok, asset} =
+      Media.upload(@editor, png, %{alt_en: "Weave", alt_af: "Weefsel", rights: "Synthetic"})
+
+    image = Map.merge(hd(blocks("Weave")), %{"type" => "image", "asset" => asset.id})
+    {:ok, a} = Content.save(@editor, a.id, 2, "en", [image])
+    replacement = approve(a)
+    {:ok, _} = Media.interrupt(@editor, asset.id)
+
+    assert {:ok, %{state: :failed}} =
+             Publishing.correct(@publisher, replacement.id, "Replace illustration")
+
+    {:ok, _} = Media.recover(@editor, asset.id, png)
+    assert {:ok, %{state: :published}} = Publishing.retry(@publisher, replacement.id)
+
+    assert [%{kind: :correction, reason: "Replace illustration"} | _] =
+             Publishing.history(@editor, a.id)
+  end
+
   test "stale editor socket retains its local change and cannot overwrite another save" do
     {:ok, a} = Content.create(@editor, "Stale", :low)
     conn = build_conn() |> Plug.Test.init_test_session(%{actor: "editor"})

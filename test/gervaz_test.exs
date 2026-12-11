@@ -34,6 +34,9 @@ defmodule Lab.QueueTest do
       assert Enum.map(native.results, & &1.id) == Enum.map(adapted.results, & &1.id)
     end
 
+    lower = Queue.query(actor, :queue, String.downcase(term), "submitted")
+    assert {:ok, %{count: 4}} = Queue.page(lower, actor, 1, 2)
+    assert {:ok, %{count: 4, offset: 2, results: [_, _]}} = Queue.page(q, actor, 99, 2)
     guest = Actor.get("guest")
     assert {:error, %Ash.Error.Forbidden{}} = Queue.page(q, guest, 1, 2)
     assert {:error, %Ash.Error.Forbidden{}} = Adapter.read(q, guest, 1, 2)

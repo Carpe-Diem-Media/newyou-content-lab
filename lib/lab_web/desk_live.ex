@@ -108,7 +108,7 @@ defmodule LabWeb.DeskLive do
         query = Queue.query(actor, a.live_action, a.search, a.state_filter)
         {:ok, page} = Queue.page(query, actor, a.page)
         rows = Enum.map(page.results, &%{article: %{id: &1.article_id}, version: &1, summary: &1})
-        %{entries: rows, page: a.page, pages: max(1, div(page.count + 11, 12))}
+        %{entries: rows, page: div(page.offset, 12) + 1, pages: max(1, div(page.count + 11, 12))}
       end
 
     counts =

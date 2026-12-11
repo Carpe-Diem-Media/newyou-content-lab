@@ -48,7 +48,8 @@ defmodule Lab.Publishing.Queue do
     base =
       if term == "",
         do: Ash.Query.new(__MODULE__),
-        else: Ash.Query.filter(__MODULE__, contains(title, ^term))
+        else:
+          Ash.Query.filter(__MODULE__, fragment("strpos(lower(?),lower(?)) > 0", title, ^term))
 
     base =
       case Enum.find(@states, &(Atom.to_string(&1) == filter)) do
@@ -82,8 +83,15 @@ defmodule Lab.Publishing.Queue do
   end
 
   def page(query, actor, number, size \\ 12) do
-    query
-    |> Ash.Query.for_read(:desk, %{}, actor: actor)
-    |> Ash.read(page: [limit: size, offset: (number - 1) * size, count: true])
+    query = Ash.Query.for_read(query, :desk, %{}, actor: actor)
+
+    case Ash.read(query, page: [limit: size, offset: (number - 1) * size, count: true]) do
+      {:ok, %{results: [], count: count}} when number > 1 ->
+        offset = div(max(0, count - 1), size) * size
+        Ash.read(query, page: [limit: size, offset: offset, count: true])
+
+      result ->
+        result
+    end
   end
 end

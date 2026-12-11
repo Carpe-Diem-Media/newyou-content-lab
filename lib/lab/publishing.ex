@@ -220,6 +220,8 @@ defmodule Lab.Publishing do
   def deliver(_, _, _), do: {:error, :forbidden}
 
   defp activate(actor, version, article, entry, allowed, correction \\ nil) do
+    correction = correction || entry.correction_reason
+
     cond do
       entry.state not in allowed or not approved?(version, entry.approvals) ->
         {:error, :invalid_state}
@@ -240,7 +242,12 @@ defmodule Lab.Publishing do
         persist(
           actor,
           entry,
-          %{state: :failed, due_at: nil, reason: "Media is not eligible"},
+          %{
+            state: :failed,
+            due_at: nil,
+            reason: "Media is not eligible",
+            correction_reason: correction
+          },
           :failed,
           "Media is not eligible"
         )
