@@ -40,6 +40,7 @@ const base = "http://localhost:4368"
     assert(await page.$("main.demo, main .demo"))
     assert.equal(await page.$("#content-tabs"),null)
     assert.equal(await page.$$eval("#global-nav a",a=>a.length),11)
+    assert(await page.$eval("#global-nav a[aria-current] small",e=>getComputedStyle(e).color===getComputedStyle(e.parentNode).color))
     await shot("command")
     await click("#collapse")
     await see("#folio.compact")
