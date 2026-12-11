@@ -20,7 +20,7 @@ config :phoenix, :plug_init_mode, :runtime
 config :lab, LabWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,
-  http: [ip: {127, 0, 0, 1}, port: 4357],
+  http: [ip: {127, 0, 0, 1}, port: 4367],
   pubsub_server: Lab.PubSub,
   live_view: [signing_salt: "lab-local"],
   render_errors: [formats: [html: LabWeb.ErrorHTML], layout: false],

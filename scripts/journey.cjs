@@ -1,7 +1,7 @@
 const puppeteer = require('puppeteer-core')
 const assert = require('node:assert/strict')
 const path = require('node:path')
-const base='http://localhost:4358'
+const base='http://localhost:4368'
 const title='Study in paper / '+new Date().toISOString().slice(11,19)
 ;(async () => {
  const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome',headless:true})
@@ -13,10 +13,10 @@ const title='Study in paper / '+new Date().toISOString().slice(11,19)
  p.on('dialog',d=>d.accept())
  const ready=()=>p.waitForSelector('.phx-connected')
  const goto=async url=>{await p.goto(base+url);await ready()}
- const shot=async name=>{await p.screenshot({path:'proof/screens/'+name+'.png',fullPage:true})}
+ const shot=async name=>{await p.screenshot({path:'proof/admin/'+name+'.png',fullPage:true})}
  const text=async t=>p.waitForFunction(t=>document.querySelector('main').innerText.includes(t),{},t)
  const click=async selector=>{await p.waitForSelector(selector);await p.click(selector)}
- const switchTo=async (role,lang='en')=>{await p.select('#role',role);await p.select('select[name=lang]',lang);await Promise.all([p.waitForNavigation(),click('.switcher button')]);await ready();assert.equal(await p.$eval('#role',s=>s.value),role)}
+ const switchTo=async (role,lang='en')=>{await click('#account summary');await p.select('#role',role);await p.select('select[name=lang]',lang);await Promise.all([p.waitForNavigation(),click('.switcher button')]);await ready();assert.equal(await p.$eval('#role',s=>s.value),role)}
  const add=async (type,value)=>{
    const old=await p.$$eval('#builder-canvas article',a=>a.length)
    await click('[phx-value-type="'+type+'"]')
@@ -48,6 +48,8 @@ const title='Study in paper / '+new Date().toISOString().slice(11,19)
   await p.waitForFunction(()=>document.querySelector('.media-list li').innerText.includes('master / usable'))
   console.log('PASS private PNG upload, simulated failure and digest-bound recovery')
   await goto('/library')
+  await click('#new-content')
+  await p.waitForSelector('[name="article[title]"]')
   await p.type('[name="article[title]"]',title)
   await click('[phx-submit=create] button')
   await p.waitForSelector('#builder-canvas')

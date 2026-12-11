@@ -1,4 +1,4 @@
-/* Hallmark · theme: Furrow (by request) · shape: app screen · shared lab tokens */
+/* Hallmark · theme: custom Folio · shape: app screen · shared lab tokens */
 /* critique: the image and its text remain visible together; controls use the shared system. */
 .media-page { max-width: 72rem; margin-inline: auto; }
 .media-page form { max-width: 36rem; }
@@ -12,3 +12,14 @@
 @media (max-width: 35rem) { .media-list li { grid-template-columns: minmax(0, 1fr); } }
 
 .media-page button:active { transform: translateY(1px); }
+.media-page .page-head {margin-bottom:.45rem;display:block}
+.media-page .page-head p {color:var(--muted);margin-top:.4rem}
+.media-page .panel form {max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.media-page .panel h2 {margin-bottom:var(--space-md)}
+.media-page .panel form > :first-child {align-self:center}
+.media-page .panel form [type=file] {width:100%}
+.media-page .panel form button {justify-self:start}
+.media-list li {background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:var(--space-md)}
+.media-list li > div {grid-column:2;min-width:0}
+.media-list details {margin-block:.5rem}
+@media(max-width:45rem) {.media-page .panel form {grid-template-columns:minmax(0,1fr)}.media-list li > div {grid-column:auto}}

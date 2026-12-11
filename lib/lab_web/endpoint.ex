@@ -3,13 +3,14 @@ defmodule LabWeb.Endpoint do
 
   @session [
     store: :cookie,
-    key: "_publab",
+    key: "_folio_admin",
     signing_salt: "synthetic-lab",
     same_site: "Strict",
     http_only: true
   ]
   socket("/live", Phoenix.LiveView.Socket, websocket: [connect_info: [session: @session]])
   plug(Plug.Static, at: "/", from: :lab, only: ~w(assets))
+  plug(Plug.Static, at: "/fonts", from: {:lab, "priv/fonts"}, only: ~w(inter))
   plug(Plug.RequestId)
   plug(Plug.Parsers, parsers: [:urlencoded, :multipart], length: 3_000_000)
   plug(Plug.Session, @session)
