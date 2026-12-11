@@ -1,0 +1,10 @@
+/_build/
+/deps/
+/priv/static/
+/.lab/
+/tmp/
+*.dump
+*.ez
+*.beam
+.env*
+/node_modules/
