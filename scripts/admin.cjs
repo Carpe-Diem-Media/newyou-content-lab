@@ -106,6 +106,7 @@ const base = "http://localhost:4368"
     await click('[phx-value-size="narrow"]')
     await see(".preview-stage .is-narrow")
     assert(await page.$eval(".preview-stage .sheet",e=>e.offsetWidth<=375))
+    assert(await page.$eval(".preview-stage .sheet",e=>e.getAnimations().every(a=>a.transitionProperty!=="max-width")))
     await toggle("previewing")
     await section("translation")
     await click('[phx-value-locale="af"]')
