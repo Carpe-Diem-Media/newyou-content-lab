@@ -1,0 +1,5 @@
+render tier: 5 screenshots in /home/jcschoeman96/projects/research/NewYou/content_lab/.hallmark/shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+assets/css/app.css
+  WARN 3 :85 side stripe border-left: 3px solid var(--color-accent) on .rendered-blocks blockquote | fix: Hairline all round, none, or an accent square
+  WARN F7 :26 same container recipe on 9 selectors (input, select, textarea, button...) | fix: Vary weight, radius, or fill by role; not every box is the same box
+sloplint: 0 FAIL, 2 WARN across 1 file(s) and 1 URL(s).

@@ -1,0 +1,7 @@
+PASS private PNG upload, simulated failure and digest-bound recovery
+PASS create, add, keyboard reorder
+PASS browser drag using Builder geometry
+PASS both locales, exact submission
+PASS exact schedule and cancellation
+PASS independent language approval, withheld until publish, participant EN/AF
+PASS successor, withdrawal, denied delivery, immutable historical preview

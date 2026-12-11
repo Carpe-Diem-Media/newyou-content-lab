@@ -1,0 +1,7 @@
+Compiling 4 files (.ex)
+Running ExUnit with seed: 544567, max_cases: 8
+
+......
+Finished in 1.2 seconds (0.00s async, 1.2s sync)
+
+Result: 6 passed

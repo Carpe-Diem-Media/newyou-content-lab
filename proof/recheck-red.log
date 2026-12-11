@@ -1,0 +1,94 @@
+Running ExUnit with seed: 143830, max_cases: 8
+
+
+
+  1) test native and Gervaz numbered queues agree on scope, ordering, search, eligibility, count and denials (Lab.QueueTest)
+     test/gervaz_test.exs:7
+     match (=) failed
+     code:  assert {:ok, %{count: 4}} = Queue.page(lower, actor, 1, 2)
+     left:  {:ok, %{count: 4}}
+     right: {:ok,
+             #Ash.Page.Offset<
+               results: [],
+               limit: 2,
+               offset: 0,
+               count: 0,
+               more?: false,
+               ...
+             >}
+     stacktrace:
+       test/gervaz_test.exs:38: (test)
+
+
+
+  2) test failed correction preserves reason after a storage retry (Lab.ReleaseTest)
+     test/release_test.exs:64
+     match (=) failed
+     code:  assert [%{kind: :correction, reason: "Replace illustration"} | _] = Publishing.history(@editor, a.id)
+     left:  [%{kind: :correction, reason: "Replace illustration"} | _]
+     right: [
+              %{
+                reason: nil,
+                kind: :published,
+                version_id: "0e56bafb-cd7a-47e3-8e82-6dcbd8d787a4",
+                inserted_at: ~U[2026-12-11 23:00:44.858458Z],
+                actor_id: "publisher"
+              },
+              %{
+                reason: nil,
+                kind: :superseded,
+                version_id: "156434c5-6b3a-4202-be25-55e16e298bf4",
+                inserted_at: ~U[2026-12-11 23:00:44.857620Z],
+                actor_id: "publisher"
+              },
+              %{
+                reason: "Media is not eligible",
+                kind: :failed,
+                version_id: "0e56bafb-cd7a-47e3-8e82-6dcbd8d787a4",
+                inserted_at: ~U[2026-12-11 23:00:44.847019Z],
+                actor_id: "publisher"
+              },
+              %{
+                reason: "OK",
+                kind: :approve,
+                version_id: "0e56bafb-cd7a-47e3-8e82-6dcbd8d787a4",
+                inserted_at: ~U[2026-12-11 23:00:44.811351Z],
+                actor_id: "reviewer_af"
+              },
+              %{
+                reason: "OK",
+                kind: :approve,
+                version_id: "0e56bafb-cd7a-47e3-8e82-6dcbd8d787a4",
+                inserted_at: ~U[2026-12-11 23:00:44.807957Z],
+                actor_id: "reviewer_en"
+              },
+              %{
+                reason: nil,
+                kind: :published,
+                version_id: "156434c5-6b3a-4202-be25-55e16e298bf4",
+                inserted_at: ~U[2026-12-11 23:00:44.786801Z],
+                actor_id: "publisher"
+              },
+              %{
+                reason: "OK",
+                kind: :approve,
+                version_id: "156434c5-6b3a-4202-be25-55e16e298bf4",
+                inserted_at: ~U[2026-12-11 23:00:44.780855Z],
+                actor_id: "reviewer_af"
+              },
+              %{
+                reason: "OK",
+                kind: :approve,
+                version_id: "156434c5-6b3a-4202-be25-55e16e298bf4",
+                inserted_at: ~U[2026-12-11 23:00:44.777232Z],
+                actor_id: "reviewer_en"
+              }
+            ]
+     stacktrace:
+       test/release_test.exs:79: (test)
+
+....
+Finished in 0.8 seconds (0.00s async, 0.8s sync)
+
+Result: 4/6 passed
+Failed: 2 tests
