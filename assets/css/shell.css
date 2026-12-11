@@ -11,6 +11,7 @@
 :is(.rail,#mobile-nav) nav a:hover,#collapse:hover,#menu-close:hover {background:var(--rail-active)}
 :is(.rail,#mobile-nav) nav a[aria-current] {background:var(--leaf);color:var(--rail);font-weight:680}
 :is(.rail,#mobile-nav) small {margin-left:auto;font-size:.74rem;color:var(--rail-muted)}
+:is(.rail,#mobile-nav) nav a[aria-current] small {color:inherit}
 :is(.rail,#mobile-nav) :focus-visible {outline-color:var(--leaf)}
 .rail-note {margin-top:auto;color:var(--rail-muted);font-size:.78rem;padding:2rem .75rem var(--space-md)}
 #collapse,#menu-close {border:0;background:transparent;justify-content:start}
