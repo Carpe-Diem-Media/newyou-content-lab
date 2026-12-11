@@ -19,7 +19,7 @@ case ${1:-} in
 esac
 mode=$1; shift
 umask 077
-tag="publab-$(printf '%s' "$PWD" | sha256sum | cut -c1-12)-$MIX_ENV"
+tag="publab2-$(printf '%s' "$PWD" | sha256sum | cut -c1-12)-$MIX_ENV"
 dir="/tmp/$tag-$UID"
 mkdir -p "$dir/socket"
 [[ ! -L "$dir" && "$(stat -c %u:%a "$dir")" == "$UID:700" ]] || exit 3
@@ -28,12 +28,12 @@ if ! docker inspect "$tag" >/dev/null 2>&1; then
   chmod 777 "$dir/socket"
   docker run --detach --name "$tag" --label "lab.root=$PWD/$MIX_ENV" --network none --shm-size 64m \
     --mount "type=bind,src=$dir/socket,dst=/lab" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB="lab_$MIX_ENV" \
-    postgres:18.6 -c listen_addresses='' -c unix_socket_directories=/lab >/dev/null
+    postgres:18.6 -c listen_addresses='' -c unix_socket_directories=/lab,/var/run/postgresql >/dev/null
 fi
 [[ "$(docker inspect -f '{{index .Config.Labels "lab.root"}}' "$tag")" == "$PWD/$MIX_ENV" ]] || exit 4
 if [[ "$(docker inspect -f '{{.State.Running}}' "$tag")" != true ]]; then docker start "$tag" >/dev/null; fi
 for _ in {1..60}; do
-  if docker exec "$tag" pg_isready -h /lab -U postgres -d "lab_$MIX_ENV" >/dev/null 2>&1; then break; fi
+  if docker exec "$tag" test -f /proc/1/comm && [[ "$(docker exec "$tag" cat /proc/1/comm)" == postgres ]] && docker exec "$tag" pg_isready -h /lab -U postgres -d "lab_$MIX_ENV" >/dev/null 2>&1; then break; fi
   sleep 0.5
 done
 docker exec -i "$tag" psql -h /lab -U postgres -v ON_ERROR_STOP=1 -d "lab_$MIX_ENV" <<'SQL' >/dev/null
