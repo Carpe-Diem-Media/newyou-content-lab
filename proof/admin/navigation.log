@@ -1,0 +1,5 @@
+PASS navigation demos, active context, collapse persistence and content tabs
+PASS global search, post status filter, list mode and exact inventory return
+PASS panel toggles, focus mode, translation, draft and exact narrow previews, versions and publication
+PASS keyboard drawer, Escape focus return, mobile review and scheduling controls
+PASS protected navigation and staff denial with no browser errors
