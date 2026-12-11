@@ -1,0 +1,5 @@
+# Gervaz queue evaluation
+
+The production desk uses the domain interfaces. `Lab.Test.GervazQueueLoader` is an experimental, test-only adapter around MishkaGervaz 0.0.14's actual `PaginationHandler.Default.load_page/5`, with the same actor passed to the native Ash read. It performs no relationship loading and does not disable authorization. The caller must supply an already scoped Ash query; the loader is not a replacement for the domain's publication summary or authorization rules.
+
+The standalone lab does not yet contain the content and publishing resources supplied by the other implementers. Consequently an integrated complex queue query, equality tests, and a measured comparison cannot be truthfully reported here. The lead must construct the query against the integrated resources and run both reads against the disposable test database before deciding whether this loader is suitable. The production desk currently builds the queue through the public APIs and paginates after loading; it is bounded in display, not in database reads.
