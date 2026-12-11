@@ -4,8 +4,11 @@ defmodule Lab.Content.Access do
 
   def match?(actor, _context, opts) do
     case opts[:access] do
-      :read -> Lab.Actor.staff?(actor) or (is_map(actor) and actor[:role] == :worker)
-      :write -> is_map(actor) and actor[:role] == :editor
+      :read ->
+        Lab.Actor.staff?(actor) or (is_map(actor) and actor[:role] in [:worker, :content_writer])
+
+      :write ->
+        is_map(actor) and actor[:role] == :content_writer
     end
   end
 end
@@ -55,8 +58,8 @@ defmodule Lab.Content.Article do
   actions do
     defaults([:read])
 
-    create :create do
-      accept([:title, :risk, :author_id])
+    create :start_draft do
+      accept([:kind, :title, :risk, :author_id])
     end
 
     update :save do
@@ -80,6 +83,13 @@ defmodule Lab.Content.Article do
 
   attributes do
     uuid_primary_key(:id)
+
+    attribute(:kind, :atom,
+      allow_nil?: false,
+      public?: true,
+      constraints: [one_of: [:article, :education]]
+    )
+
     attribute(:title, :string, allow_nil?: false, public?: true)
 
     attribute(:risk, :atom,
@@ -116,7 +126,7 @@ defmodule Lab.Content.LocaleSnapshot do
   actions do
     defaults([:read])
 
-    create :create do
+    create :freeze_locale do
       accept([:article_id, :locale, :digest, :blocks, :source_revision, :source_author_id])
     end
   end
@@ -158,8 +168,8 @@ defmodule Lab.Content.Version do
   actions do
     defaults([:read])
 
-    create :create do
-      accept([:article_id, :revision, :title, :risk, :author_id, :en, :af, :en_id, :af_id])
+    create :submit_version do
+      accept([:kind, :article_id, :revision, :title, :risk, :author_id, :en, :af, :en_id, :af_id])
     end
   end
 
@@ -177,6 +187,13 @@ defmodule Lab.Content.Version do
     uuid_primary_key(:id)
     attribute(:article_id, :uuid, allow_nil?: false, public?: true)
     attribute(:revision, :integer, allow_nil?: false, public?: true)
+
+    attribute(:kind, :atom,
+      allow_nil?: false,
+      public?: true,
+      constraints: [one_of: [:article, :education]]
+    )
+
     attribute(:title, :string, allow_nil?: false, public?: true)
 
     attribute(:risk, :atom,

@@ -4,125 +4,228 @@ defmodule LabWeb.VersionLive do
   @decisions %{"approve" => :approve, "reject" => :reject, "changes" => :request_changes}
   @locales %{"en" => "en", "af" => "af"}
 
-  def mount(%{"id"=>id},_,socket) do
+  def mount(%{"id" => id}, _, socket) do
     actor = socket.assigns.actor
-    with {:ok,_} <- Ecto.UUID.cast(id),
-         {:ok,version} <- Content.version(actor,id) do
-      lang = case actor.role do
-        :reviewer_en -> "en"
-        :reviewer_af -> "af"
-        _ -> socket.assigns.lang
-      end
-      if connected?(socket), do: :timer.send_interval(5000,:refresh)
+
+    with {:ok, _} <- Ecto.UUID.cast(id),
+         {:ok, version} <- Content.version(actor, id) do
+      lang =
+        case actor.role do
+          :reviewer_en -> "en"
+          :reviewer_af -> "af"
+          _ -> socket.assigns.lang
+        end
+
+      if connected?(socket), do: :timer.send_interval(5000, :refresh)
       {:ok, socket |> assign(version: version, locale: lang) |> refresh()}
     else
-      _ -> {:ok, redirect(socket,to: "/library")}
+      _ -> {:ok, redirect(socket, to: "/library")}
     end
   end
 
-  defp refresh(%{assigns: %{actor: actor,version: v}}=socket) do
-    assign(socket, summary: Publishing.summary(actor,v.id), events: Publishing.history(actor,v.article_id))
+  defp refresh(%{assigns: %{actor: actor, version: v}} = socket) do
+    assign(socket,
+      summary: Publishing.summary(actor, v.id),
+      events: Publishing.history(actor, v.article_id)
+    )
   end
-  def handle_info(:refresh,socket), do: {:noreply, refresh(socket)}
-  def handle_event("locale",%{"locale"=>locale},socket) when is_map_key(@locales,locale), do: {:noreply, assign(socket,locale: locale)}
-  def handle_event("act",params,%{assigns: %{actor: a,version: v,lang: l}}=socket) do
-    note = case params["note"] do
-      s when is_binary(s) -> String.trim(s)
-      _ -> ""
-    end
-    result = case params["command"] do
-      op when is_map_key(@decisions,op) -> Publishing.decide(a,v.id,@decisions[op],note)
-      "publish" -> Publishing.publish(a,v.id)
-      "withdraw" when note != "" -> Publishing.withdraw(a,v.id,note)
-      "schedule" ->
-        with due when is_binary(due) <- params["due"],
-             {:ok,naive} <- NaiveDateTime.from_iso8601(due<>":00"),
-             dt = DateTime.from_naive!(naive,"Etc/UTC"),
-             :gt <- DateTime.compare(dt, DateTime.utc_now()) do
-          Publishing.schedule(a,v.id,dt)
-        else
-          _ -> {:error,:future_time_required}
-        end
-      "cancel" -> Publishing.cancel(a,v.id)
-      "retry" -> Publishing.retry(a,v.id)
-      _ -> {:error,:reason_required}
-    end
+
+  def handle_info(:refresh, socket), do: {:noreply, refresh(socket)}
+
+  def handle_event("locale", %{"locale" => locale}, socket) when is_map_key(@locales, locale),
+    do: {:noreply, assign(socket, locale: locale)}
+
+  def handle_event("act", params, %{assigns: %{actor: a, version: v, lang: l}} = socket) do
+    note =
+      case params["note"] do
+        s when is_binary(s) -> String.trim(s)
+        _ -> ""
+      end
+
+    result =
+      case params["command"] do
+        op when is_map_key(@decisions, op) ->
+          Publishing.decide(a, v.id, @decisions[op], note)
+
+        "publish" ->
+          Publishing.publish(a, v.id)
+
+        "withdraw" when note != "" ->
+          Publishing.withdraw(a, v.id, note)
+
+        "schedule" ->
+          with due when is_binary(due) <- params["due"],
+               {:ok, naive} <- NaiveDateTime.from_iso8601(due <> ":00"),
+               dt = DateTime.from_naive!(naive, "Etc/UTC"),
+               :gt <- DateTime.compare(dt, DateTime.utc_now()) do
+            Publishing.schedule(a, v.id, dt)
+          else
+            _ -> {:error, :future_time_required}
+          end
+
+        "cancel" ->
+          Publishing.cancel(a, v.id)
+
+        "retry" ->
+          Publishing.retry(a, v.id)
+
+        _ ->
+          {:error, :reason_required}
+      end
+
     socket = socket |> clear_flash() |> refresh()
+
     case result do
-      {:ok,_} -> {:noreply,put_flash(socket,:info,t(l,"Decision recorded.","Besluit aangeteken."))}
-      {:error,error} ->
-        detail = if is_atom(error), do: String.replace(Atom.to_string(error),"_"," "), else: "invalid"
-        {:noreply,put_flash(socket,:error,t(l,"Action declined","Aksie geweier")<>" (#{detail})")}
+      {:ok, _} ->
+        {:noreply, put_flash(socket, :info, t(l, "Decision recorded.", "Besluit aangeteken."))}
+
+      {:error, error} ->
+        detail =
+          if is_atom(error), do: String.replace(Atom.to_string(error), "_", " "), else: "invalid"
+
+        {:noreply,
+         put_flash(socket, :error, t(l, "Action declined", "Aksie geweier") <> " (#{detail})")}
     end
   end
-  def handle_event(_,_,socket), do: {:noreply,socket}
+
+  def handle_event(_, _, socket), do: {:noreply, socket}
 
   def render(assigns) do
     ~H"""
     <div class="page-head">
       <div class="stack">
-        <a href="/queue">{t(@lang,"Work queue","Werklys")}</a>
+        <a href="/queue">{t(@lang, "Work queue", "Werklys")}</a>
         <h1>{@version.title}</h1>
-        <div class="row"><span class="badge">{label(@summary.state,@lang)}</span>
-          <span>{t(@lang,"Revision","Weergawe")} {@version.revision}</span>
-          <span>{t(@lang,"Risk","Risiko")} {label(@version.risk,@lang)}</span>
+        <div class="row">
+          <span class="badge">{label(@summary.state, @lang)}</span>
+          <span>{t(@lang, "Revision", "Weergawe")} {@version.revision}</span>
+          <span>{t(@lang, "Risk", "Risiko")} {label(@version.risk, @lang)}</span>
         </div>
       </div>
-      <a :if={@actor.role==:editor} class="btn" href={"/edit/#{@version.article_id}"}>{t(@lang,"Edit successor","Wysig opvolger")}</a>
+      <a :if={@actor.role == :editor} class="btn" href={"/edit/#{@version.article_id}"}>{t(
+        @lang,
+        "Edit successor",
+        "Wysig opvolger"
+      )}</a>
     </div>
     <div class="version-grid">
       <section class="stack">
-        <div class="row"><h2>{t(@lang,"Exact preview","Presiese voorskou")}</h2>
-          <button :for={{code,name} <- [{"en","English"},{"af","Afrikaans"}]} class="btn" type="button" phx-click="locale" phx-value-locale={code} aria-pressed={@locale==code}>{name}</button>
+        <div class="row">
+          <h2>{t(@lang, "Exact preview", "Presiese voorskou")}</h2>
+          <button
+            :for={{code, name} <- [{"en", "English"}, {"af", "Afrikaans"}]}
+            class="btn"
+            type="button"
+            phx-click="locale"
+            phx-value-locale={code}
+            aria-pressed={@locale == code}
+          >{name}</button>
         </div>
         <article class="sheet" lang={@locale}>
-          <LabWeb.Blocks.render_blocks blocks={if @locale=="en", do: @version.en, else: @version.af} article_id={@version.article_id} locale={@locale}/>
+          <LabWeb.Blocks.render_blocks
+            blocks={if @locale == "en", do: @version.en, else: @version.af}
+            article_id={@version.article_id}
+            locale={@locale}
+          />
         </article>
-        <details><summary>{t(@lang,"Version references","Weergaweverwysings")}</summary>
-          <p>Shared <code>{@version.id}</code></p><p>EN <code>{@version.en_id}</code></p><p>AF <code>{@version.af_id}</code></p>
+        <details>
+          <summary>{t(@lang, "Version references", "Weergaweverwysings")}</summary>
+          <p>Shared <code>{@version.id}</code></p><p>EN <code>{@version.en_id}</code></p><p>
+            AF <code>{@version.af_id}</code>
+          </p>
         </details>
       </section>
       <aside class="stack">
         <section class="panel stack">
-          <h2>{t(@lang,"Review record","Beoordelingsrekord")}</h2>
-          <div :for={key <- if(@version.risk==:elevated,do: ~w(en af risk),else: ~w(en af))} class="split">
-            <span>{%{"en"=>"English","af"=>"Afrikaans","risk"=>t(@lang,"Risk","Risiko")}[key]}</span>
-            <strong>{if key in @summary.approvals, do: t(@lang,"Approved","Goedgekeur"), else: t(@lang,"Pending","Hangende")}</strong>
+          <h2>{t(@lang, "Review record", "Beoordelingsrekord")}</h2>
+          <div
+            :for={key <- if(@version.risk == :elevated, do: ~w(en af risk), else: ~w(en af))}
+            class="split"
+          >
+            <span>{%{"en" => "English", "af" => "Afrikaans", "risk" => t(@lang, "Risk", "Risiko")}[
+              key
+            ]}</span>
+            <strong>{if key in @summary.approvals,
+              do: t(@lang, "Approved", "Goedgekeur"),
+              else: t(@lang, "Pending", "Hangende")}</strong>
           </div>
-          <p :if={@summary.due_at}>{t(@lang,"Scheduled","Geskeduleer")} {stamp(@summary.due_at)}</p>
+          <p :if={@summary.due_at}>{t(@lang, "Scheduled", "Geskeduleer")} {stamp(@summary.due_at)}</p>
           <p :if={@summary.reason} class="muted">{@summary.reason}</p>
-          <form :if={@actor.role in [:reviewer_en,:reviewer_af,:approver] and @summary.state==:submitted} class="stack" phx-submit="act" id="review-decision">
-            <label for="note">{t(@lang,"Review note","Beoordelingsnota")}</label>
+          <form
+            :if={
+              @actor.role in [:reviewer_en, :reviewer_af, :approver] and @summary.state == :submitted
+            }
+            class="stack"
+            phx-submit="act"
+            id="review-decision"
+          >
+            <label for="note">{t(@lang, "Review note", "Beoordelingsnota")}</label>
             <textarea name="note" maxlength="500" id="note" rows="3"></textarea>
-            <select name="command" aria-label={t(@lang,"Decision","Besluit")}>
-              <option value="approve">{t(@lang,"Approve","Keur goed")}</option>
-              <option value="changes">{t(@lang,"Request changes","Vra wysigings")}</option>
-              <option value="reject">{t(@lang,"Reject","Keur af")}</option>
+            <select name="command" aria-label={t(@lang, "Decision", "Besluit")}>
+              <option value="approve">{t(@lang, "Approve", "Keur goed")}</option>
+              <option value="changes">{t(@lang, "Request changes", "Vra wysigings")}</option>
+              <option value="reject">{t(@lang, "Reject", "Keur af")}</option>
             </select>
-            <button type="submit" class="btn primary">{t(@lang,"Record review","Teken beoordeling aan")}</button>
+            <button type="submit" class="btn primary">{t(
+              @lang,
+              "Record review",
+              "Teken beoordeling aan"
+            )}</button>
           </form>
-          <div :if={@actor.role==:publisher} class="stack">
-            <button :if={@summary.state==:approved} type="button" class="btn primary" phx-click="act" phx-value-command="publish" id="publish">{t(@lang,"Publish now","Publiseer nou")}</button>
-            <form :if={@summary.state in [:approved,:scheduled]} phx-submit="act" class="stack" id="schedule">
-              <input type="hidden" name="command" value="schedule"/>
-              <label for="due">{t(@lang,"Release time (UTC)","Vrystellingstyd (UTC)")}</label>
-              <input type="datetime-local" name="due" id="due" required/>
-              <button type="submit" class="btn">{if @summary.state==:scheduled,do: t(@lang,"Reschedule","Herskeduleer"),else: t(@lang,"Schedule","Skeduleer")}</button>
+          <div :if={@actor.role == :publisher} class="stack">
+            <button
+              :if={@summary.state == :approved}
+              type="button"
+              class="btn primary"
+              phx-click="act"
+              phx-value-command="publish"
+              id="publish"
+            >{t(@lang, "Publish now", "Publiseer nou")}</button>
+            <form
+              :if={@summary.state in [:approved, :scheduled]}
+              phx-submit="act"
+              class="stack"
+              id="schedule"
+            >
+              <input type="hidden" name="command" value="schedule" />
+              <label for="due">{t(@lang, "Release time (UTC)", "Vrystellingstyd (UTC)")}</label>
+              <input type="datetime-local" name="due" id="due" required />
+              <button type="submit" class="btn">{if @summary.state == :scheduled,
+                do: t(@lang, "Reschedule", "Herskeduleer"),
+                else: t(@lang, "Schedule", "Skeduleer")}</button>
             </form>
-            <button :if={@summary.state==:scheduled} type="button" class="btn" phx-click="act" phx-value-command="cancel">{t(@lang,"Cancel schedule","Kanselleer skedule")}</button>
-            <button :if={@summary.state==:failed} type="button" class="btn" phx-click="act" phx-value-command="retry">{t(@lang,"Retry activation","Probeer weer")}</button>
-            <form :if={@summary.state==:published} phx-submit="act" id="withdraw" class="stack">
-              <input type="hidden" name="command" value="withdraw"/>
-              <label for="reason">{t(@lang,"Withdrawal reason","Onttrekkingsrede")}</label>
+            <button
+              :if={@summary.state == :scheduled}
+              type="button"
+              class="btn"
+              phx-click="act"
+              phx-value-command="cancel"
+            >{t(@lang, "Cancel schedule", "Kanselleer skedule")}</button>
+            <button
+              :if={@summary.state == :failed}
+              type="button"
+              class="btn"
+              phx-click="act"
+              phx-value-command="retry"
+            >{t(@lang, "Retry activation", "Probeer weer")}</button>
+            <form :if={@summary.state == :published} phx-submit="act" id="withdraw" class="stack">
+              <input type="hidden" name="command" value="withdraw" />
+              <label for="reason">{t(@lang, "Withdrawal reason", "Onttrekkingsrede")}</label>
               <input name="note" id="reason" required maxlength="500" />
-              <button type="submit" class="btn danger" data-confirm={t(@lang,"Withdraw this release?","Onttrek dié uitgawe?")}>{t(@lang,"Withdraw","Onttrek")}</button>
+              <button
+                type="submit"
+                class="btn danger"
+                data-confirm={t(@lang, "Withdraw this release?", "Onttrek dié uitgawe?")}
+              >{t(@lang, "Withdraw", "Onttrek")}</button>
             </form>
           </div>
         </section>
-        <h2>{t(@lang,"Article history","Artikelgeskiedenis")}</h2>
-        <p :if={@events==[]} class="muted">{t(@lang,"Awaiting first review.","Wag vir eerste beoordeling.")}</p>
+        <h2>{t(@lang, "Article history", "Artikelgeskiedenis")}</h2>
+        <p :if={@events == []} class="muted">
+          {t(@lang, "Awaiting first review.", "Wag vir eerste beoordeling.")}
+        </p>
         <div :for={event <- @events} class="entry">
-          <a href={"/versions/#{event.version_id}"}>{label(event.kind,@lang)}</a>
+          <a href={"/versions/#{event.version_id}"}>{label(event.kind, @lang)}</a>
           <p>{event.actor_id} / {stamp(event.inserted_at)}</p>
           <p :if={event.reason}>{event.reason}</p>
         </div>
@@ -130,9 +233,33 @@ defmodule LabWeb.VersionLive do
     </div>
     """
   end
-  defp stamp(dt), do: Calendar.strftime(dt,"%d %b %Y, %H:%M UTC")
-  defp label(key,l) do
-    en = key |> to_string() |> String.replace("_"," ") |> String.capitalize()
-    t(l,en,Map.get(%{low: "Laag", elevated: "Verhoog",approved: "Goedgekeur",submitted: "Ingedien",withdrawn: "Onttrek",published: "Gepubliseer",scheduled: "Geskeduleer",superseded: "Vervang",failed: "Misluk",rejected: "Afgekeur",changes_requested: "Wysigings versoek",stale: "Verouderd"},key,en))
+
+  defp stamp(dt), do: Calendar.strftime(dt, "%d %b %Y, %H:%M UTC")
+
+  defp label(key, l) do
+    en = key |> to_string() |> String.replace("_", " ") |> String.capitalize()
+
+    t(
+      l,
+      en,
+      Map.get(
+        %{
+          low: "Laag",
+          elevated: "Verhoog",
+          approved: "Goedgekeur",
+          submitted: "Ingedien",
+          withdrawn: "Onttrek",
+          published: "Gepubliseer",
+          scheduled: "Geskeduleer",
+          superseded: "Vervang",
+          failed: "Misluk",
+          rejected: "Afgekeur",
+          changes_requested: "Wysigings versoek",
+          stale: "Verouderd"
+        },
+        key,
+        en
+      )
+    )
   end
 end

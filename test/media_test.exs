@@ -30,8 +30,8 @@ defmodule Lab.MediaTest do
     assert {:error, :checksum_mismatch} = Media.recover(editor, asset.id, "invalid")
     assert {:ok, _} = Media.recover(editor, asset.id, png())
     assert Media.eligible?(version)
-    assert {:ok,_}=Media.withdraw(editor,asset.id)
-    assert {:error,_}=Media.recover(editor,asset.id,png())
+    assert {:ok, _} = Media.withdraw(editor, asset.id)
+    assert {:error, _} = Media.recover(editor, asset.id, png())
     refute Media.eligible?(version)
   end
 

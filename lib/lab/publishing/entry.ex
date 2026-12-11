@@ -13,25 +13,39 @@ defmodule Lab.Publishing.Entry do
   state_machine do
     initial_states [:submitted]
     default_initial_state :submitted
+
     transitions do
-      transition :review, from: :submitted, to: [:submitted,:approved,:rejected,:changes_requested]
-      transition :schedule, from: [:approved,:scheduled], to: :scheduled
+      transition :review,
+        from: :submitted,
+        to: [:submitted, :approved, :rejected, :changes_requested]
+
+      transition :schedule, from: [:approved, :scheduled], to: :scheduled
       transition :cancel, from: :scheduled, to: :approved
-      transition :activate, from: [:approved,:scheduled,:failed], to: [:published,:failed,:stale]
-      transition :retire, from: :published, to: [:superseded,:withdrawn]
+
+      transition :activate,
+        from: [:approved, :scheduled, :failed],
+        to: [:published, :failed, :stale]
+
+      transition :retire, from: :published, to: [:superseded, :withdrawn]
     end
   end
+
   actions do
     defaults [:read]
+
     create :open_review do
-      accept [:version_id,:article_id]
+      accept [:version_id, :article_id]
     end
-    for command <- [:review,:schedule,:cancel,:activate,:retire] do
+
+    for command <- [:review, :schedule, :cancel, :activate, :retire] do
       update command do
-        accept [:approvals,:due_at,:reason]
+        accept [:approvals, :due_at, :reason]
         require_atomic? false
-        argument :target,:atom,allow_nil?: false
-        change fn cs,_ -> AshStateMachine.transition_state(cs, Ash.Changeset.get_argument(cs,:target)) end
+        argument :target, :atom, allow_nil?: false
+
+        change fn cs, _ ->
+          AshStateMachine.transition_state(cs, Ash.Changeset.get_argument(cs, :target))
+        end
       end
     end
   end

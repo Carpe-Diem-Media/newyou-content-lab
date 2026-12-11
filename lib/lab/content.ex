@@ -1,5 +1,5 @@
 defmodule Lab.Content do
-  use Ash.Domain
+  use Ash.Domain, backwards_compatible_interface?: false
   require Ash.Query
   alias Lab.Content.{Article, Blocks, LocaleSnapshot, Version}
 
@@ -9,21 +9,24 @@ defmodule Lab.Content do
     resource(Version)
   end
 
-  def create(%{role: :editor, id: id} = actor, title, risk)
-      when is_binary(title) and risk in [:low, :elevated] do
-    if String.trim(title) == "" do
+  def create(actor, title, risk), do: create(actor, title, risk, :article)
+
+  def create(%{role: :editor, id: id} = actor, title, risk, kind)
+      when is_binary(title) and risk in [:low, :elevated] and kind in [:article, :education] do
+    if String.trim(title) == "" or String.length(title) > 255 or
+         String.contains?(title, ["<", ">"]) do
       {:error, :invalid}
     else
       Article
-      |> Ash.Changeset.for_create(:create, %{title: title, risk: risk, author_id: id},
-        actor: actor
-      )
-      |> Ash.create(actor: actor)
+      |> Ash.Changeset.for_create(
+        :start_draft,
+        %{kind: kind, title: title, risk: risk, author_id: id}, actor: writer(actor))
+      |> Ash.create(actor: writer(actor))
       |> result()
     end
   end
 
-  def create(_, _, _), do: {:error, :unauthorized}
+  def create(_, _, _, _), do: {:error, :unauthorized}
 
   def list(actor) do
     Article |> Ash.Query.sort(updated_at: :desc) |> Ash.read(actor: actor) |> list_result()
@@ -55,8 +58,8 @@ defmodule Lab.Content do
              },
              {:ok, updated} <-
                article
-               |> Ash.Changeset.for_update(:save, changes, actor: actor)
-               |> Ash.update(actor: actor)
+               |> Ash.Changeset.for_update(:save, changes, actor: writer(actor))
+               |> Ash.update(actor: writer(actor))
                |> result() do
           {:ok, updated}
         end
@@ -100,7 +103,7 @@ defmodule Lab.Content do
       {:ok, nil} ->
         LocaleSnapshot
         |> Ash.Changeset.for_create(
-          :create,
+          :freeze_locale,
           %{
             article_id: article.id,
             locale: locale,
@@ -109,9 +112,9 @@ defmodule Lab.Content do
             source_revision: Map.fetch!(article, String.to_existing_atom(locale <> "_revision")),
             source_author_id: Map.fetch!(article, String.to_existing_atom(locale <> "_author_id"))
           },
-          actor: actor
+          actor: writer(actor)
         )
-        |> Ash.create(actor: actor)
+        |> Ash.create(actor: writer(actor))
         |> result()
 
       {:ok, snapshot} ->
@@ -124,14 +127,14 @@ defmodule Lab.Content do
 
   defp create_version(actor, article, en_id, af_id) do
     attrs =
-      Map.take(article, [:id, :revision, :title, :risk, :author_id, :en, :af])
+      Map.take(article, [:id, :kind, :revision, :title, :risk, :author_id, :en, :af])
       |> Map.put(:article_id, article.id)
       |> Map.delete(:id)
       |> Map.merge(%{en_id: en_id, af_id: af_id})
 
     Version
-    |> Ash.Changeset.for_create(:create, attrs, actor: actor)
-    |> Ash.create(actor: actor)
+    |> Ash.Changeset.for_create(:submit_version, attrs, actor: writer(actor))
+    |> Ash.create(actor: writer(actor))
     |> result()
   end
 
@@ -149,6 +152,8 @@ defmodule Lab.Content do
       {:error, :unauthorized}
     end
   end
+
+  defp writer(actor), do: %{actor | role: :content_writer}
 
   defp readable?(actor),
     do: Lab.Actor.staff?(actor) or (is_map(actor) and actor[:role] == :worker)

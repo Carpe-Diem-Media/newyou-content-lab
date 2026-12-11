@@ -1,1 +1,1 @@
-[import_deps: [:ash, :ash_postgres, :ash_state_machine, :phoenix_live_view, :ecto, :ecto_sql], plugins: [Phoenix.LiveView.HTMLFormatter], inputs: ["mix.exs", "{config,lib,priv/repo,test,scripts}/**/*.{ex,exs,heex}"]]
+[import_deps: [:ash, :ash_postgres, :ash_state_machine, :phoenix_live_view, :ecto, :ecto_sql], plugins: [Phoenix.LiveView.HTMLFormatter], inputs: ["mix.exs", "{config,lib,priv,test,scripts}/**/*.{ex,exs,heex}"]]

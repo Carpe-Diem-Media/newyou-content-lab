@@ -3,7 +3,10 @@ defmodule LabWeb.Desk.DataTest do
   alias LabWeb.Desk.Data
 
   defp row(title, state, approvals \\ [], risk \\ :low) do
-    %{version: %{title: title, author_id: "editor", risk: risk}, summary: %{state: state, approvals: approvals}}
+    %{
+      version: %{title: title, author_id: "editor", risk: risk},
+      summary: %{state: state, approvals: approvals}
+    }
   end
 
   test "assignments respect scope, risk, approval and author" do

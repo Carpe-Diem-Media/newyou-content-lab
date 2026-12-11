@@ -1,5 +1,5 @@
 defmodule Lab.Media do
-  use Ash.Domain
+  use Ash.Domain, backwards_compatible_interface?: false
   require Ash.Query
 
   resources do
@@ -13,8 +13,12 @@ defmodule Lab.Media do
 
   # Each upload is immutable. A successor points to its immediate source.
   def upload(actor, bytes, attrs), do: create(actor, bytes, attrs, nil, :master)
-  def version(actor, parent_id, bytes, attrs), do: create(actor, bytes, attrs, parent_id, :version)
-  def derivative(actor, parent_id, bytes, attrs), do: create(actor, bytes, attrs, parent_id, :derivative)
+
+  def version(actor, parent_id, bytes, attrs),
+    do: create(actor, bytes, attrs, parent_id, :version)
+
+  def derivative(actor, parent_id, bytes, attrs),
+    do: create(actor, bytes, attrs, parent_id, :derivative)
 
   defp create(%{role: :editor} = actor, bytes, attrs, parent_id, kind) when is_map(attrs) do
     with true <- valid_png?(bytes),
@@ -89,13 +93,14 @@ defmodule Lab.Media do
   def withdraw(_, _), do: {:error, :forbidden}
 
   # Local fault injection models a missing private object without altering its digest.
-  def interrupt(%{role: :editor}=actor,id), do: update_status(actor,id,:interrupt,%{})
-  def interrupt(_,_), do: {:error,:forbidden}
+  def interrupt(%{role: :editor} = actor, id), do: update_status(actor, id, :interrupt, %{})
+  def interrupt(_, _), do: {:error, :forbidden}
 
   # Recovery restores only the original bytes, checked against the recorded digest.
   def recover(%{role: :editor} = actor, id, bytes) do
     with {:ok, asset} <- find(actor, id),
-         true <- asset.status == :failed and valid_png?(bytes) and checksum(bytes) == asset.checksum do
+         true <-
+           asset.status == :failed and valid_png?(bytes) and checksum(bytes) == asset.checksum do
       update_status(actor, id, :recover, %{bytes: bytes})
     else
       false -> {:error, :checksum_mismatch}
@@ -191,19 +196,20 @@ defmodule Lab.Media do
     if :erlang.crc32(type <> data) == crc do
       case {phase, type, data, tail} do
         {:header, "IHDR", <<w::32, h::32, 8, mode, 0, 0, 0>>, _}
-        when w > 0 and h > 0 and w <= 4096 and h <= 4096 and mode in [0,2,4,6] and w*h <= 4_000_000 ->
-          chunks(tail, {w * %{0=>1,2=>3,4=>2,6=>4}[mode], h}, [])
+        when w > 0 and h > 0 and w <= 4096 and h <= 4096 and mode in [0, 2, 4, 6] and
+               w * h <= 4_000_000 ->
+          chunks(tail, {w * %{0 => 1, 2 => 3, 4 => 2, 6 => 4}[mode], h}, [])
 
-        {{_,_}, "IDAT", _, _} ->
-          chunks(tail, phase, [data|seen])
+        {{_, _}, "IDAT", _, _} ->
+          chunks(tail, phase, [data | seen])
 
-        {{stride,h}, "IEND", <<>>, <<>>} ->
-          pixels?(Enum.reverse(seen),stride,h)
+        {{stride, h}, "IEND", <<>>, <<>>} ->
+          pixels?(Enum.reverse(seen), stride, h)
 
-        {{_,_}, "IHDR", _, _} ->
+        {{_, _}, "IHDR", _, _} ->
           false
 
-        {{_,_}, <<c,_::binary>>, _, _} when c in ?a..?z ->
+        {{_, _}, <<c, _::binary>>, _, _} when c in ?a..?z ->
           chunks(tail, phase, seen)
 
         _ ->
@@ -216,27 +222,31 @@ defmodule Lab.Media do
 
   defp chunks(_, _, _), do: false
 
-  defp pixels?(parts,stride,h) do
+  defp pixels?(parts, stride, h) do
     z = :zlib.open()
+
     try do
       :ok = :zlib.inflateInit(z)
-      pixels = inflate(z,parts,(stride+1)*h,[])
+      pixels = inflate(z, parts, (stride + 1) * h, [])
       :ok = :zlib.inflateEnd(z)
-      byte_size(pixels) == (stride+1)*h and
-        Enum.all?(0..(h-1), &(:binary.at(pixels,&1*(stride+1)) <= 4))
+
+      byte_size(pixels) == (stride + 1) * h and
+        Enum.all?(0..(h - 1), &(:binary.at(pixels, &1 * (stride + 1)) <= 4))
     rescue
       _ -> false
     after
       :zlib.close(z)
     end
   end
-  defp inflate(z,data,left,acc) do
-    {status,out} = :zlib.safeInflate(z,data)
+
+  defp inflate(z, data, left, acc) do
+    {status, out} = :zlib.safeInflate(z, data)
     remaining = left - IO.iodata_length(out)
+
     cond do
       remaining < 0 -> raise ArgumentError
-      status == :finished -> IO.iodata_to_binary(Enum.reverse([out|acc]))
-      true -> inflate(z,[],remaining,[out|acc])
+      status == :finished -> IO.iodata_to_binary(Enum.reverse([out | acc]))
+      true -> inflate(z, [], remaining, [out | acc])
     end
   end
 end

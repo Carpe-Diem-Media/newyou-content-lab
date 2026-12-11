@@ -1,5 +1,5 @@
 defmodule Lab.Publishing do
-  use Ash.Domain
+  use Ash.Domain, backwards_compatible_interface?: false
   require Ash.Query
   alias Lab.Publishing.{Entry, Event}
 
@@ -173,15 +173,19 @@ defmodule Lab.Publishing do
 
   def active(_, _), do: {:error, :forbidden}
 
-  def library(%{role: :participant}=actor, locale) do
-    Entry |> Ash.Query.filter(state == :published) |> Ash.Query.sort(updated_at: :desc) |> Ash.read!(actor: @worker)
+  def library(%{role: :participant} = actor, locale) do
+    Entry
+    |> Ash.Query.filter(state == :published)
+    |> Ash.Query.sort(updated_at: :desc)
+    |> Ash.read!(actor: @worker)
     |> Enum.flat_map(fn e ->
-      case deliver(actor,e.article_id,locale) do
-        {:ok,v} -> [%{id: e.article_id,title: v.title}]
+      case deliver(actor, e.article_id, locale) do
+        {:ok, v} -> [%{id: e.article_id, title: v.title}]
         _ -> []
       end
     end)
   end
+
   def library(_, _), do: []
 
   def deliver(%{role: :participant}, article_id, locale) when locale in ["en", "af"] do
@@ -203,10 +207,12 @@ defmodule Lab.Publishing do
 
   defp activate(actor, version, article, entry, allowed) do
     cond do
-      entry.state not in allowed or not approved?(version,entry.approvals) ->
-        {:error,:invalid_state}
+      entry.state not in allowed or not approved?(version, entry.approvals) ->
+        {:error, :invalid_state}
+
       effective_state(entry, version, article) == :stale and actor.role != :worker ->
-        {:error,:stale}
+        {:error, :stale}
+
       effective_state(entry, version, article) == :stale ->
         persist(
           actor,
@@ -215,7 +221,6 @@ defmodule Lab.Publishing do
           :stale,
           "Version is stale"
         )
-
 
       not Lab.Media.eligible?(version) ->
         persist(
@@ -228,11 +233,13 @@ defmodule Lab.Publishing do
 
       true ->
         case active_entry(actor, version.article_id) do
-          nil -> :ok
+          nil ->
+            :ok
+
           old ->
             case persist(actor, old, %{state: :superseded}, :superseded, nil) do
-              {:ok,_}-> :ok
-              {:error,r}->Lab.Repo.rollback(r)
+              {:ok, _} -> :ok
+              {:error, r} -> Lab.Repo.rollback(r)
             end
         end
 
@@ -275,14 +282,17 @@ defmodule Lab.Publishing do
   end
 
   defp persist(actor, entry, attrs, kind, reason) do
-    action = case kind do
-      k when k in [:approve,:reject,:request_changes] -> :review
-      :scheduled -> :schedule
-      :cancelled -> :cancel
-      k when k in [:withdrawn,:superseded] -> :retire
-      _ -> :activate
-    end
-    attrs = Map.put(Map.delete(attrs,:state), :target, attrs.state)
+    action =
+      case kind do
+        k when k in [:approve, :reject, :request_changes] -> :review
+        :scheduled -> :schedule
+        :cancelled -> :cancel
+        k when k in [:withdrawn, :superseded] -> :retire
+        _ -> :activate
+      end
+
+    attrs = Map.put(Map.delete(attrs, :state), :target, attrs.state)
+
     with {:ok, updated} <-
            entry
            |> Ash.Changeset.for_update(action, attrs, actor: @writer)

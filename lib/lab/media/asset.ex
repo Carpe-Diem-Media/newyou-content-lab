@@ -14,21 +14,34 @@ defmodule Lab.Media.Asset do
     defaults [:read]
 
     create :stage do
-      accept [:kind,:id, :family_id, :parent_id, :bytes, :checksum, :alt_en, :alt_af, :rights, :status]
+      accept [
+        :kind,
+        :id,
+        :family_id,
+        :parent_id,
+        :bytes,
+        :checksum,
+        :alt_en,
+        :alt_af,
+        :rights,
+        :status
+      ]
     end
 
     update :withdraw do
       accept []
-      change set_attribute(:status,:withdrawn)
+      change set_attribute(:status, :withdrawn)
     end
+
     update :interrupt do
       accept []
-      change set_attribute(:status,:failed)
-      change set_attribute(:bytes,nil)
+      change set_attribute(:status, :failed)
+      change set_attribute(:bytes, nil)
     end
+
     update :recover do
       accept [:bytes]
-      change set_attribute(:status,:usable)
+      change set_attribute(:status, :usable)
     end
   end
 
@@ -51,7 +64,7 @@ defmodule Lab.Media.Asset do
     uuid_primary_key :id, writable?: true
     attribute :family_id, :uuid, allow_nil?: false, public?: true
     attribute :parent_id, :uuid, public?: true
-    attribute :kind,:atom,allow_nil?: false
+    attribute :kind, :atom, allow_nil?: false
     attribute :bytes, :binary, allow_nil?: true, sensitive?: true
     attribute :checksum, :string, allow_nil?: false, public?: true
     attribute :alt_en, :string, allow_nil?: false, public?: true

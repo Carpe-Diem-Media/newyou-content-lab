@@ -68,7 +68,9 @@ defmodule Lab.ContentTest do
           en: [%{"text" => "bad"}],
           en_revision: 1,
           en_author_id: editor.id
-        }, actor: editor)
+        },
+        actor: editor
+      )
 
     assert {:error, _} = Ash.update(changeset, actor: editor)
   end

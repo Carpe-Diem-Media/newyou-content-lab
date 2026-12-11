@@ -47,7 +47,12 @@ defmodule LabWeb.DeskLive do
   def handle_event("create", %{"article" => params}, socket) do
     risk = if params["risk"] == "elevated", do: :elevated, else: :low
 
-    case Lab.Content.create(socket.assigns.actor, params["title"] || "", risk) do
+    case Lab.Content.create(
+           socket.assigns.actor,
+           params["title"] || "",
+           risk,
+           if(params["kind"] == "education", do: :education, else: :article)
+         ) do
       {:ok, article} ->
         {:noreply, push_navigate(socket, to: "/edit/#{article.id}")}
 
@@ -191,10 +196,13 @@ defmodule LabWeb.DeskLive do
         <h2>{t(@lang, "New article", "Nuwe artikel")}</h2>
         <form phx-submit="create" class="desk-create-form">
           <label>{t(@lang, "Title", "Titel")}<input name="article[title]" required maxlength="255" /></label>
+          <label>{t(@lang, "Type", "Soort")}<select name="article[kind]"><option value="article">
+            {t(@lang, "Article", "Artikel")}
+          </option><option value="education">{t(@lang, "Education", "Opvoeding")}</option></select></label>
           <label>{t(@lang, "Risk", "Risiko")}<select name="article[risk]"><option value="low">
             {t(@lang, "Low", "Laag")}
           </option><option value="elevated">{t(@lang, "Elevated", "Verhoog")}</option></select></label>
-          <button class="btn primary">{t(@lang, "Create article", "Skep artikel")}</button>
+          <button type="submit" class="btn primary">{t(@lang, "Create article", "Skep artikel")}</button>
         </form><p :if={@form_error} role="alert">{@form_error}</p>
       </section>
       <section :if={@live_action == :library} class="desk-drafts">
@@ -270,7 +278,7 @@ defmodule LabWeb.DeskLive do
               >
                 {label(state, @lang)}
               </option>
-            </select></label><button class="btn">{t(@lang, "Apply", "Pas toe")}</button>
+            </select></label><button type="submit" class="btn">{t(@lang, "Apply", "Pas toe")}</button>
           </form>
         </div>
         <p :if={@result.entries == []} class="empty">
@@ -291,7 +299,7 @@ defmodule LabWeb.DeskLive do
             <div>
               <a href={"/versions/#{row.version.id}"}>{row.version.title}</a><p class="muted">
                 {t(@lang, "Revision", "Hersiening")} {row.version.revision}
-                <span :if={row.summary.due_at}> · {stamp(row.summary.due_at)}</span>
+                <span :if={row.summary.due_at}> / {stamp(row.summary.due_at)}</span>
               </p><p class="desk-locales">
                 EN: {if "en" in row.summary.approvals,
                   do: t(@lang, "approved", "goedgekeur"),
@@ -300,7 +308,7 @@ defmodule LabWeb.DeskLive do
                   else: t(@lang, "pending", "hangend")}
               </p>
             </div><div class="desk-row-actions">
-              <span class="badge">{label(row.summary.state, @lang)}</span><a
+              <span class="badge" data-state={row.summary.state}>{label(row.summary.state, @lang)}</span><a
                 :if={row.summary.state == :published}
                 href={"/read/#{row.article.id}"}
               >{t(@lang, "Read", "Lees")}</a>

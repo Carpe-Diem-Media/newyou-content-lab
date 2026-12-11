@@ -6,6 +6,7 @@ defmodule Lab.Test.GervazQueueLoader do
   # The caller supplies the same actor-scoped Ash query used by the native comparison.
   def read(query, actor, action \\ :read) do
     state = %State{static: %State.Static{config: %{}, page_size: nil}, current_user: actor}
+
     case Default.load_page(state, query, 1, action, nil) do
       {_, %{results: results}, _, _} -> {:ok, results}
       {:error, error} -> {:error, error}
