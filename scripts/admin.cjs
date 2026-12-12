@@ -19,8 +19,14 @@ const base = "http://localhost:4368"
   const follow = async selector => { await Promise.all([page.waitForNavigation(),click(selector)]); await ready() }
   const shot = async name => {
     assert(await page.evaluate(()=>document.body.scrollWidth <= innerWidth),name+" overflow")
-    await page.screenshot({path:"proof/admin/"+name+".png",fullPage:name!=="mobile-nav"})
+    await page.screenshot({path:"proof/admin/"+name+".png",fullPage:!/^(mobile-nav|palette-|inspector-)/.test(name)})
   }
+  const shortcut = async () => {
+    await page.keyboard.down("Control")
+    await page.keyboard.press("/")
+    await page.keyboard.up("Control")
+  }
+  const focused = selector => page.$eval(selector,e=>e===document.activeElement)
   const role = async value => {
     await click("#account summary")
     await page.select("#role",value)
@@ -44,6 +50,11 @@ const base = "http://localhost:4368"
     await shot("command")
     await click("#collapse")
     await see("#folio.compact")
+    const links = await page.$$("#global-nav a")
+    for (const link of links) {
+      const ax = await page.accessibility.snapshot({root:link})
+      assert(ax.name.includes(await link.evaluate(e=>e.title)), "compact link lost its accessible name")
+    }
     await follow('#global-nav a[href="/"]')
     await see("#folio.compact")
     await click("#collapse")
@@ -66,7 +77,11 @@ const base = "http://localhost:4368"
     await see(".demo")
     console.log("PASS navigation demos, active context, collapse persistence and content tabs")
 
+    await page.focus("#collapse")
     await page.keyboard.press("/")
+    assert(await focused("#collapse"))
+    assert.equal(await page.$eval(".global-search kbd",e=>e.textContent),"Ctrl + /")
+    await shortcut()
     assert.equal(await page.evaluate(()=>document.activeElement.name),"search")
     await page.keyboard.type("pocket")
     await Promise.all([page.waitForNavigation(),page.keyboard.press("Enter")])
@@ -78,6 +93,9 @@ const base = "http://localhost:4368"
     await see('.state-nav [href*="state=published"][aria-current]')
     await click('[aria-label="List view"]')
     await see("table.records.list")
+    await page.focus(".filters input")
+    await shortcut()
+    assert(await focused(".filters input"))
     await page.type(".filters input","pocket")
     await click(".filters button")
     await page.waitForFunction(()=>location.search.includes("search=pocket"))
@@ -93,6 +111,14 @@ const base = "http://localhost:4368"
     await click(".builder-select")
     await see("#block-text")
     await shot("editor")
+    const editorUrl = page.url()
+    await page.focus("#block-text")
+    await shortcut()
+    assert(await focused("#block-text"))
+    assert(await page.evaluate(()=>{
+      const [a,b,c]=["#palette","#builder-canvas","#inspector"].map(q=>document.querySelector(q).getBoundingClientRect())
+      return a.right <= b.left && b.right <= c.left
+    }))
     for (const key of ["palette","inspector"]) {
       await toggle(key)
       await page.waitForSelector("#"+key,{hidden:true})
@@ -101,6 +127,8 @@ const base = "http://localhost:4368"
     }
     await toggle("fullscreen")
     await page.waitForSelector(".rail",{hidden:true})
+    await shortcut()
+    assert(await focused("#focus-mode"))
     await toggle("fullscreen")
     await see(".rail")
     await toggle("previewing")
@@ -122,11 +150,84 @@ const base = "http://localhost:4368"
     await see(".version-grid .sheet.is-narrow")
     console.log("PASS panel toggles, focus mode, translation, draft and exact narrow previews, versions and publication")
 
+    for (const width of [320,390]) {
+      await viewport(width, width===320 ? 720 : 844)
+      await goto(editorUrl.replace(base,""))
+      await page.waitForSelector("dialog#palette")
+      await see("#builder-canvas")
+      assert.equal(await page.$("dialog[open]"),null)
+      const reflow = async () => {
+        const offenders = await page.$$eval(".builder-head button,.builder-toolbar button,.builder-stage,.builder-block,dialog[open],dialog[open] button,dialog[open] textarea,#account summary", nodes =>
+          nodes.filter(e=>e.offsetWidth && (e.getBoundingClientRect().left < -1 ||
+            e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth+1))
+            .map(e=>e.id || e.className || e.innerText))
+        assert.deepEqual(offenders,[],width+"px controls must fit")
+      }
+      await reflow()
+      assert(await page.evaluate(()=>["[phx-click=save]","[phx-click=submit]","#builder-canvas"].every(q=>document.querySelector(q).getBoundingClientRect().top < innerHeight)))
+      await shot("canvas-"+width)
+      const press = async selector => { await page.focus(selector); await page.keyboard.press("Enter") }
+      for (const tool of ["palette","inspector"]) {
+        const trigger = '[phx-value-panel="'+tool+'"]'
+        await press(trigger)
+        await see("#"+tool+"[open]")
+        assert(await focused("#"+tool+" [method=dialog] button"))
+        await shortcut()
+        assert(await focused("#"+tool+" [method=dialog] button"))
+        await page.keyboard.press("Escape")
+        await page.waitForSelector("#"+tool,{hidden:true})
+        assert(await focused(trigger))
+      }
+      await page.focus('[phx-value-panel="inspector"]')
+      await page.keyboard.press("Tab")
+      assert(await focused(".builder-select"))
+      await page.keyboard.press("Enter")
+      await see("#inspector[open] #block-text")
+      await shot("inspector-"+width)
+      await page.keyboard.press("Tab")
+      assert(await focused("#block-text"))
+      await page.keyboard.type("English edit ")
+      await see('[data-dirty=true]')
+      await click("#inspector [method=dialog] button")
+      assert(await focused(".builder-select"))
+      await click('[phx-value-locale="af"]')
+      await see('[phx-value-locale="af"][aria-pressed=true]')
+      await toggle("palette")
+      await see("#palette[open]")
+      await shot("palette-"+width)
+      await click('[phx-value-type="paragraph"]')
+      await see("#inspector[open] #block-text")
+      await page.type("#block-text","Afrikaanse konsep")
+      await page.waitForFunction(()=>document.querySelector("#save-state").textContent.includes("AF, EN"))
+      await page.keyboard.press("Escape")
+      await click('[phx-value-locale="en"]')
+      await page.waitForFunction(()=>document.querySelector("#builder-canvas").innerText.includes("English edit"))
+      await click('[phx-value-locale="af"]')
+      await page.waitForFunction(()=>document.querySelector("#builder-canvas").innerText.includes("Afrikaanse konsep"))
+      await page.evaluate(()=>document.documentElement.style.fontSize="200%")
+      await reflow()
+      await press('[phx-value-panel="palette"]')
+      await see("#palette[open]")
+      await reflow()
+      await page.keyboard.press("Escape")
+      await toggle("inspector")
+      await see("#inspector[open]")
+      await reflow()
+      await page.keyboard.press("Escape")
+      await page.evaluate(()=>document.documentElement.style.fontSize="")
+      let warned = false
+      page.once("dialog",async d=>{warned = d.type()==="beforeunload"; await d.accept()})
+      await goto("/")
+      assert(warned,"unsaved edits must prompt before leaving")
+      console.log("PASS "+width+"px canvas, keyboard tools, focus return, EN/AF unsaved drafts and 200% text")
+    }
     await viewport(390,844)
     await goto("/posts")
     await page.focus("#menu-trigger")
     await page.keyboard.press("Enter")
     await see("#mobile-nav[open]")
+    await shortcut()
+    assert(await focused("#menu-close"))
     await shot("mobile-nav")
     await page.keyboard.press("Escape")
     await page.waitForSelector("#mobile-nav",{hidden:true})
@@ -142,6 +243,8 @@ const base = "http://localhost:4368"
     await follow(".item-title a")
     await see("#review-decision")
     assert.equal(await page.$("#publish"),null)
+    assert.equal(await page.$eval("#account .role-label",e=>e.innerText),"Afrikaans reviewer")
+    assert(await page.$eval("#account .role-label",e=>getComputedStyle(e).clipPath==="none" && e.offsetWidth>0))
     await shot("review-mobile")
     await role("publisher")
     await goto("/queue")

@@ -39,7 +39,7 @@
 .builder :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .builder button:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 900px) { .builder-palette { grid-column: 1 / -1; } .builder-palette button { display: inline-block; width: auto; } .builder-stage { border-left: 0; } }
-@media (max-width: 600px) { .builder-workspace { display: flex; flex-direction: column; } .builder-palette, .builder-stage, .builder-inspector { box-sizing: border-box; width: 100%; } .builder-inspector { order: 1; } .builder-stage { order: 2; border: 0; padding: var(--space-sm); } .rendered-blocks .block-columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .builder-workspace { display: flex; flex-direction: column; } .builder-palette, .builder-stage, .builder-inspector { box-sizing: border-box; width: 100%; } aside.builder-palette, aside.builder-inspector { display:none; } .builder-stage { border: 0; padding: var(--space-sm); } .rendered-blocks .block-columns { grid-template-columns: minmax(0, 1fr); } }
 
 .builder button:not(:disabled):active { background: var(--wash); }
 .back {width:fit-content;font-size:.86rem;font-weight:540;text-decoration:none}
@@ -91,4 +91,28 @@
   .builder-toolbar {padding:.4rem}
   .builder-toolbar .row,.builder-head .row {gap:.25rem}
   .builder-head .btn {padding-inline:.5rem}
+}
+
+
+.builder-workspace dialog {
+  margin: auto;
+  width: min(26rem, 94vw);
+  max-height: 90dvh;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: auto;
+}
+.builder-workspace dialog::backdrop { background: var(--scrim); }
+.builder-workspace dialog form[method=dialog] { display:flex; justify-content:flex-end; margin:0; }
+.builder-workspace dialog form[method=dialog] button { width:auto; border:1px solid var(--stroke); }
+@media(max-width:600px) {
+  .builder-toolbar .row {min-width:0}
+  .builder-inspector form {grid-template-columns:minmax(0,1fr)}
+  .builder-actions {flex-wrap:wrap}
+  .builder-toolbar button {min-height:40px}
+  .builder-stage, .builder-canvas { min-height:0 }
+  .builder-head {gap:.7rem}
+  .builder-head > div {min-width:0}
 }

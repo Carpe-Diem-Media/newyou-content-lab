@@ -70,16 +70,17 @@ defmodule LabWeb.Layouts do
               <input
                 type="search"
                 name="search"
+                aria-keyshortcuts="Control+/ Meta+/"
                 maxlength="120"
                 aria-label={t(@lang, "Search content", "Soek inhoud")}
                 placeholder={t(@lang, "Search content", "Soek inhoud")}
               />
-              <kbd>/</kbd>
+              <kbd>Ctrl + /</kbd>
             </form>
             <details id="account">
               <summary>
-                <span class="avatar">{String.first(role_name(@actor.role, @lang))}</span>
-                <span>{role_name(@actor.role, @lang)}</span><span class="lang-label">{String.upcase(
+                <span class="avatar" aria-hidden="true">{String.first(role_name(@actor.role, @lang))}</span>
+                <span class="role-label">{role_name(@actor.role, @lang)}</span><span class="lang-label">{String.upcase(
                   @lang
                 )}</span><Admin.icon name="down" />
               </summary>

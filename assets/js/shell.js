@@ -33,7 +33,10 @@ export default {
         account.open = false
         account.querySelector("summary").focus()
       }
-      if (e.key === "/" && !drawer?.open && !e.target.closest("input,textarea,select,[contenteditable]")) {
+      if (e.key === "/" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey &&
+          !e.defaultPrevented && !e.isComposing && !account.open &&
+          !root.querySelector("dialog[open], .focus-editor") &&
+          !e.target.closest("input,textarea,select,[contenteditable]")) {
         const field = root.querySelector(".global-search input")
         if (field) { e.preventDefault(); field.focus() }
       }
@@ -42,7 +45,9 @@ export default {
       if (root.querySelector('[data-dirty="true"]')) { e.preventDefault(); e.returnValue = true }
     })
     const current = root.querySelector("#content-tabs [aria-current]")
-    if (current) current.parentElement.scrollLeft = Math.max(0, current.offsetLeft - 45)
+    if (current && current.offsetLeft + current.offsetWidth > current.parentElement.clientWidth) {
+      current.parentElement.scrollLeft = Math.max(0, current.offsetLeft - 45)
+    }
   },
   updated() { this.sync() },
   destroyed() { this.controller.abort() }

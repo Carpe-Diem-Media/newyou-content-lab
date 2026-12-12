@@ -27,7 +27,7 @@ body:has(dialog[open]) {overflow-y:hidden}
 .mast {min-height:4.65rem;gap:1.75rem}
 .workspace-name {font-size:1.13rem;letter-spacing:-.025em;font-weight:630}
 .global-search {position:relative;width:min(22rem,38%);margin-left:auto}
-.global-search input {width:100%;padding:.52rem 2.6rem;border-color:var(--stroke);background:var(--paper);font-size:.86rem}
+.global-search input {width:100%;padding:.52rem 5.7rem .52rem 2.6rem;border-color:var(--stroke);background:var(--paper);font-size:.86rem}
 .global-search .glyph,.global-search kbd {position:absolute;color:var(--muted);pointer-events:none}
 .global-search .glyph {left:.85rem}
 .global-search kbd {right:.8rem;border:1px solid var(--line);padding:0 .4rem;border-radius:4px;font-size:.8rem;background:var(--panel)}
@@ -72,7 +72,13 @@ main#workspace:focus {outline:none}
   .mast .workspace-name {font-size:1rem;margin-right:auto}
   .global-search {width:100%;order:3}
   #account summary {gap:.35rem}
-  #account summary span:nth-child(2) {position:absolute;clip-path:inset(50%)}
+  #account .avatar {display:none}
+  #account {margin-left:auto;max-width:100%}
+  #account summary {flex-wrap:wrap;justify-content:flex-end}
+  #account .role-label {font-size:.82rem;max-width:42vw}
+  .switcher {width:min(18rem,calc(100vw - 2 * var(--inset)));padding:.85rem}
+  .global-search input {padding-right:1rem}
+  .global-search kbd {display:none}
   .lang-label {border:0;padding-left:.15rem}
   .shortcut-grid {grid-template-columns:1fr}
   .shortcut-grid a {border:0;border-bottom:1px solid var(--line);padding:var(--space-md) 0}

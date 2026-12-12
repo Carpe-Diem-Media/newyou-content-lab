@@ -15,6 +15,7 @@ defmodule LabWeb.BuilderLive do
            origin: Admin.origin(params["from"]),
            section: "editor",
            versions: [],
+           mobile: false,
            palette: true,
            inspector: true,
            fullscreen: false,
@@ -29,7 +30,13 @@ defmodule LabWeb.BuilderLive do
          )}
 
       {:error, _} ->
-        {:ok, socket |> put_flash(:error, "Article unavailable") |> redirect(to: "/library")}
+        {:ok,
+         socket
+         |> put_flash(
+           :error,
+           t(socket.assigns.lang, "Article unavailable", "Artikel nie beskikbaar nie")
+         )
+         |> redirect(to: "/library")}
     end
   end
 
@@ -54,6 +61,13 @@ defmodule LabWeb.BuilderLive do
      )}
   end
 
+  def handle_event("viewport", %{"mobile" => mobile}, socket) when is_boolean(mobile),
+    do: {:noreply, assign(socket, mobile: mobile)}
+
+  def handle_event("toggle", %{"panel" => panel}, %{assigns: %{mobile: true}} = socket)
+      when panel in ~w(palette inspector),
+      do: {:noreply, push_event(socket, "editor-tool", %{id: panel})}
+
   def handle_event("toggle", %{"panel" => panel}, socket)
       when panel in ~w(palette inspector fullscreen previewing) do
     key = String.to_existing_atom(panel)
@@ -68,15 +82,20 @@ defmodule LabWeb.BuilderLive do
     do: {:noreply, assign(socket, preview: size)}
 
   def handle_event("select", %{"id" => id}, socket),
-    do: {:noreply, assign(socket, selected: id, inspector: true)}
+    do: {:noreply, inspect_block(assign(socket, selected: id))}
 
   def handle_event("add", %{"type" => type}, socket) when type in @types do
-    edit(socket, fn blocks ->
-      block = %{"id" => Ecto.UUID.generate(), "type" => type, "v" => 1, "text" => ""}
-      block = if type in ["link", "button"], do: Map.put(block, "url", ""), else: block
-      block = if type == "image", do: Map.put(block, "asset", ""), else: block
-      {blocks ++ [block], block["id"]}
-    end)
+    {:noreply, updated} =
+      edit(socket, fn blocks ->
+        block = %{"id" => Ecto.UUID.generate(), "type" => type, "v" => 1, "text" => ""}
+        block = if type in ["link", "button"], do: Map.put(block, "url", ""), else: block
+        block = if type == "image", do: Map.put(block, "asset", ""), else: block
+        {blocks ++ [block], block["id"]}
+      end)
+
+    if updated.assigns.selected != socket.assigns.selected,
+      do: {:noreply, inspect_block(updated)},
+      else: {:noreply, updated}
   end
 
   def handle_event("change", %{"block" => params}, socket) when is_map(params) do
@@ -156,7 +175,7 @@ defmodule LabWeb.BuilderLive do
            )}
 
         {:error, reason} ->
-          {:noreply, assign(socket, message: error_message(reason))}
+          {:noreply, assign(socket, message: error_message(reason, socket.assigns.lang))}
       end
     else
       {:noreply, assign(socket, message: "Only editors can save.")}
@@ -169,7 +188,15 @@ defmodule LabWeb.BuilderLive do
         {:noreply, assign(socket, message: "Only editors can submit.")}
 
       MapSet.size(socket.assigns.dirty) > 0 ->
-        {:noreply, assign(socket, message: "Save both language drafts before submitting.")}
+        {:noreply,
+         assign(socket,
+           message:
+             t(
+               socket.assigns[:lang],
+               "Save both language drafts before submitting.",
+               "Stoor albei taalkonsepte voor indiening."
+             )
+         )}
 
       true ->
         case Lab.Content.cut(
@@ -184,12 +211,17 @@ defmodule LabWeb.BuilderLive do
              )}
 
           {:error, reason} ->
-            {:noreply, assign(socket, message: error_message(reason))}
+            {:noreply, assign(socket, message: error_message(reason, socket.assigns.lang))}
         end
     end
   end
 
   def handle_event(_, _, socket), do: {:noreply, socket}
+
+  defp inspect_block(%{assigns: %{mobile: true}} = socket),
+    do: push_event(socket, "editor-tool", %{id: "inspector"})
+
+  defp inspect_block(socket), do: assign(socket, inspector: true)
 
   defp editor?(socket), do: socket.assigns.actor.role == :editor
   defp current(socket), do: socket.assigns.drafts[socket.assigns.locale]
@@ -199,13 +231,20 @@ defmodule LabWeb.BuilderLive do
       {blocks, selected} = fun.(current(socket))
 
       if length(blocks) > 60 do
-        {:noreply, assign(socket, message: "Limit of 60 blocks per language.")}
+        {:noreply,
+         assign(socket,
+           message:
+             t(
+               socket.assigns[:lang],
+               "Limit of 60 blocks per language.",
+               "Hoogstens 60 blokke per taal."
+             )
+         )}
       else
         {:noreply,
          assign(socket,
            drafts: Map.put(socket.assigns.drafts, socket.assigns.locale, blocks),
            selected: selected,
-           inspector: true,
            dirty: MapSet.put(socket.assigns.dirty, socket.assigns.locale),
            message: nil
          )}
@@ -228,9 +267,50 @@ defmodule LabWeb.BuilderLive do
 
   defp move(blocks, _, _), do: blocks
 
-  defp error_message(reason),
+  defp error_message(_reason, "af"),
+    do:
+      "Kon nie stoor of indien nie. Kontroleer die inhoud en herlaai as die weergawe verander het."
+
+  defp error_message(reason, _),
     do:
       "Could not save or submit (#{reason}). Check the content and reload if the revision has changed."
+
+  defp tool(assigns) do
+    ~H"""
+    <%= if @mobile do %>
+      <dialog
+        id={@id}
+        class={@class}
+        aria-label={@label}
+        phx-mounted={Phoenix.LiveView.JS.ignore_attributes("open")}
+      >
+        <form method="dialog">
+          <button type="submit">{t(@lang, "Close", "Sluit")}</button>
+        </form>
+        {render_slot(@inner_block)}
+      </dialog>
+    <% else %>
+      <aside id={@id} class={@class} aria-label={@label}>{render_slot(@inner_block)}</aside>
+    <% end %>
+    """
+  end
+
+  defp block_name(type, "af") do
+    %{
+      "heading" => "Opskrif",
+      "paragraph" => "Paragraaf",
+      "list" => "Lys",
+      "quote" => "Aanhaling",
+      "image" => "Beeld",
+      "callout" => "Uitligblok",
+      "button" => "Knoppie",
+      "link" => "Skakel",
+      "section" => "Afdeling",
+      "columns" => "Kolomme"
+    }[type]
+  end
+
+  defp block_name(type, _), do: String.capitalize(type)
 
   def render(assigns) do
     assigns =
@@ -243,6 +323,8 @@ defmodule LabWeb.BuilderLive do
 
     ~H"""
     <div
+      id="editor-workspace"
+      phx-hook="Editor"
       class={["builder", @fullscreen && "focus-editor"]}
       data-dirty={to_string(MapSet.size(@dirty) > 0)}
     >
@@ -259,7 +341,7 @@ defmodule LabWeb.BuilderLive do
             <span role="status" id="save-state">
               {if MapSet.size(@dirty) > 0,
                 do:
-                  t(@lang, "Unsaved changes", "Ongestoorde wysigings") <>
+                  t(@lang, "Unsaved changes", "Wysigings nog nie gestoor nie") <>
                     " (" <> (Enum.sort(@dirty) |> Enum.join(", ") |> String.upcase()) <> ")",
                 else: t(@lang, "Saved", "Gestoor")}
             </span>
@@ -347,7 +429,7 @@ defmodule LabWeb.BuilderLive do
             <strong>{t(@lang, "Revision", "Weergawe")} {v.revision}</strong>
             <p class="muted">{Calendar.strftime(v.inserted_at, "%d %b %Y, %H:%M UTC")}</p>
             <p :if={@section != "versions"}>
-              {String.replace(to_string(@latest_status.state), "_", " ") |> String.capitalize()}
+              {LabWeb.Desk.Data.status_label(@latest_status.state, @lang)}
             </p>
           </div>
           <a class="btn" href={Admin.link("/versions/#{v.id}", @origin)}>{t(
@@ -363,10 +445,11 @@ defmodule LabWeb.BuilderLive do
             phx-click="toggle"
             phx-value-panel="palette"
             aria-controls="palette"
-            aria-expanded={to_string(@palette)}
+            aria-haspopup={if @mobile, do: "dialog"}
+            aria-expanded={unless @mobile, do: to_string(@palette)}
             disabled={@previewing}
           ><Admin.icon name="plus" />{t(@lang, "Blocks", "Blokke")}</button>
-          <div class="row" aria-label="Language">
+          <div class="row" aria-label={t(@lang, "Language", "Taal")}>
             <button
               :for={locale <- ["en", "af"]}
               type="button"
@@ -374,18 +457,23 @@ defmodule LabWeb.BuilderLive do
               aria-pressed={to_string(@locale == locale)}
               phx-click="locale"
               phx-value-locale={locale}
-            >{if locale == "en", do: "English", else: "Afrikaans"}<span :if={
+            >{if locale == "en", do: t(@lang, "English", "Engels"), else: "Afrikaans"}<span :if={
               MapSet.member?(@dirty, locale)
             }> *</span></button>
           </div>
-          <div class="row" aria-label="Preview width">
+          <div class="row" aria-label={t(@lang, "Preview width", "Voorskoubreedte")}>
             <button
               phx-click="toggle"
               phx-value-panel="previewing"
               aria-pressed={to_string(@previewing)}
             ><Admin.icon name="eye" />{t(@lang, "Preview", "Voorskou")}</button>
             <button
-              :for={{size, label} <- [{"wide", "Wide"}, {"narrow", "Narrow"}]}
+              :for={
+                {size, label} <- [
+                  {"wide", t(@lang, "Wide", "Wyd")},
+                  {"narrow", t(@lang, "Narrow", "Smal")}
+                ]
+              }
               :if={@previewing}
               type="button"
               class={if @preview == size, do: "is-active"}
@@ -398,14 +486,15 @@ defmodule LabWeb.BuilderLive do
             phx-click="toggle"
             phx-value-panel="inspector"
             aria-controls="inspector"
-            aria-expanded={to_string(@inspector)}
+            aria-haspopup={if @mobile, do: "dialog"}
+            aria-expanded={unless @mobile, do: to_string(@inspector)}
             disabled={@previewing}
           ><Admin.icon name="platform" />{t(@lang, "Inspector", "Inspekteur")}</button>
         </div>
         <section :if={@section == "translation"} id="translation-source" class="panel stack">
           <h2>
             {t(@lang, "Reference", "Verwysing")} / {if @locale == "af",
-              do: "English",
+              do: t(@lang, "English", "Engels"),
               else: "Afrikaans"}
           </h2>
           <% other = if @locale == "af", do: "en", else: "af" %>
@@ -428,7 +517,14 @@ defmodule LabWeb.BuilderLive do
           :if={!@previewing}
           class={["builder-workspace", !@palette && "no-palette", !@inspector && "no-inspector"]}
         >
-          <aside :if={@palette} id="palette" class="builder-palette" aria-label="Block palette">
+          <.tool
+            :if={@mobile || @palette}
+            mobile={@mobile}
+            lang={@lang}
+            id="palette"
+            class="builder-palette"
+            label={t(@lang, "Block palette", "Blokpalet")}
+          >
             <h2>{t(@lang, "Add a block", "Voeg 'n blok by")}</h2><p class="muted">
               {t(
                 @lang,
@@ -454,9 +550,9 @@ defmodule LabWeb.BuilderLive do
               "link" => "↗",
               "section" => "§",
               "columns" => "◫"
-            }[type]}</span> {String.capitalize(type)}</button>
-          </aside>
-          <section class="builder-stage" aria-label="Page canvas">
+            }[type]}</span> {block_name(type, @lang)}</button>
+          </.tool>
+          <section class="builder-stage" aria-label={t(@lang, "Page canvas", "Bladsy-inhoud")}>
             <div class="builder-stage-title">
               <h2>{t(@lang, "Page", "Bladsy")}</h2><span class="muted">{length(@blocks)} / 60</span>
             </div><div
@@ -484,34 +580,40 @@ defmodule LabWeb.BuilderLive do
                     class="builder-select"
                     phx-click="select"
                     phx-value-id={block["id"]}
-                    aria-label={"Edit #{block["type"]} block #{index + 1}"}
-                  ><span aria-hidden="true">⠿</span> {String.capitalize(block["type"])}</button><div class="row builder-actions">
+                    aria-label={
+                      t(
+                        @lang,
+                        "Edit #{block["type"]} block #{index + 1}",
+                        "Wysig blok #{index + 1} (#{block_name(block["type"], @lang)})"
+                      )
+                    }
+                  ><span aria-hidden="true">⠿</span> {block_name(block["type"], @lang)}</button><div class="row builder-actions">
                     <button
                       type="button"
                       phx-click="move"
                       phx-value-id={block["id"]}
                       phx-value-direction="up"
                       disabled={!@can_edit || index == 0}
-                      aria-label="Move up"
+                      aria-label={t(@lang, "Move up", "Skuif op")}
                     >↑</button><button
                       type="button"
                       phx-click="move"
                       phx-value-id={block["id"]}
                       phx-value-direction="down"
                       disabled={!@can_edit || index == length(@blocks) - 1}
-                      aria-label="Move down"
+                      aria-label={t(@lang, "Move down", "Skuif af")}
                     >↓</button><button
                       type="button"
                       phx-click="duplicate"
                       phx-value-id={block["id"]}
                       disabled={!@can_edit}
-                      aria-label="Duplicate block"
+                      aria-label={t(@lang, "Duplicate block", "Dupliseer blok")}
                     >⧉</button><button
                       type="button"
                       phx-click="remove"
                       phx-value-id={block["id"]}
                       disabled={!@can_edit}
-                      aria-label="Remove block"
+                      aria-label={t(@lang, "Remove block", "Verwyder blok")}
                     >×</button>
                   </div>
                 </div>
@@ -527,34 +629,42 @@ defmodule LabWeb.BuilderLive do
               </article>
             </div>
           </section>
-          <aside
-            :if={@inspector}
+          <.tool
+            :if={@mobile || @inspector}
+            mobile={@mobile}
+            lang={@lang}
             id="inspector"
             class="builder-inspector"
-            aria-label="Block inspector"
+            label={t(@lang, "Block inspector", "Blokeienskappe")}
           >
             <h2>{t(@lang, "Inspector", "Inspekteur")}</h2>
             <%= if @block do %>
-              <p class="muted">{String.capitalize(@block["type"])}</p><form
+              <p class="muted">{block_name(@block["type"], @lang)}</p><form
                 phx-change="change"
                 id={"inspector-#{@block["id"]}"}
               >
                 <label for="block-text">{if @block["type"] == "image",
-                  do: "Alternative text",
-                  else: "Text"}</label><textarea
+                  do: t(@lang, "Alternative text", "Alternatiewe teks"),
+                  else: t(@lang, "Text", "Teks")}</label><textarea
                   id="block-text"
                   name="block[text]"
                   rows="7"
                   maxlength="4000"
                   disabled={!@can_edit}
                 >{@block["text"]}</textarea>
-                <p :if={@block["type"] == "list"} class="muted">One item per line.</p><p
+                <p :if={@block["type"] == "list"} class="muted">
+                  {t(@lang, "One item per line.", "Een item per reël.")}
+                </p><p
                   :if={@block["type"] == "columns"}
                   class="muted"
                 >
-                  Separate the two columns with |.
+                  {t(@lang, "Separate the two columns with |.", "Skei die twee kolomme met |.")}
                 </p><p :if={@block["type"] == "section"} class="muted">
-                  Separate paragraphs with a new line.
+                  {t(
+                    @lang,
+                    "Separate paragraphs with a new line.",
+                    "Begin elke paragraaf op ’n nuwe reël."
+                  )}
                 </p>
                 <%= if @block["type"] in ["button", "link"] do %>
                   <label for="block-url">HTTPS URL</label><input
@@ -588,7 +698,7 @@ defmodule LabWeb.BuilderLive do
                 )}
               </p>
             <% end %>
-          </aside>
+          </.tool>
         </div>
       <% end %>
     </div>

@@ -57,3 +57,19 @@ export default {
     this.marker.remove()
   }
 }
+
+// Only presentation changes with viewport width. LiveView owns the drafts.
+export const Editor = {
+  mounted() {
+    this.small = matchMedia("(max-width: 600px)")
+    this.resize = () => this.pushEvent("viewport", {mobile: this.small.matches})
+    this.small.addEventListener("change", this.resize)
+    if (this.small.matches) this.resize()
+    this.handleEvent("editor-tool", ({id}) => {
+      if (!this.small.matches) return
+      this.el.querySelector("dialog[open]")?.close()
+      this.el.querySelector("dialog#" + id)?.showModal()
+    })
+  },
+  destroyed() { this.small.removeEventListener("change", this.resize) }
+}

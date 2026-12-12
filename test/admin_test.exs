@@ -101,4 +101,33 @@ defmodule LabWeb.AdminTest do
     assert_patch(view, "/pages?search=all")
     assert has_element?(view, "tbody", term)
   end
+
+  test "mobile tools preserve bilingual drafts, localized controls and desktop panel preferences" do
+    {:ok, article} = Content.create(Actor.get("editor"), Ecto.UUID.generate(), :low)
+
+    {:ok, view, _} =
+      live(Plug.Conn.put_session(conn("editor"), :lang, "af"), "/edit/#{article.id}")
+
+    assert has_element?(view, ".global-search input[aria-keyshortcuts='Control+/ Meta+/']")
+    assert has_element?(view, ".global-search kbd", "Ctrl + /")
+    render_click(view, "toggle", %{"panel" => "palette"})
+    render_click(view, "viewport", %{"mobile" => true})
+    assert has_element?(view, "dialog#palette:not([open])", "Opskrif")
+    assert has_element?(view, "dialog#inspector:not([open])")
+    assert has_element?(view, "#builder-canvas")
+    render_click(view, "add", %{"type" => "paragraph"})
+    assert_push_event(view, "editor-tool", %{id: "inspector"})
+    assert has_element?(view, "label[for=block-text]", "Teks")
+    render_click(view, "change", %{"block" => %{"text" => "Eerste konsep"}})
+    render_click(view, "locale", %{"locale" => "en"})
+    render_click(view, "add", %{"type" => "heading"})
+    assert has_element?(view, "#save-state", "Wysigings nog nie gestoor nie (AF, EN)")
+    render_click(view, "viewport", %{"mobile" => false})
+    refute has_element?(view, "#palette")
+    assert has_element?(view, "aside#inspector")
+    render_click(view, "locale", %{"locale" => "af"})
+    assert has_element?(view, "#builder-canvas", "Eerste konsep")
+    render_click(view, "submit", %{})
+    assert has_element?(view, ".builder-notice", "Stoor albei")
+  end
 end
