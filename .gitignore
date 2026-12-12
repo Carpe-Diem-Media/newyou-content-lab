@@ -7,4 +7,15 @@
 *.ez
 *.beam
 .env*
-/node_modules/
+node_modules/
+/.devcore/
+/config/*.local.exs
+*.sql
+*.sql.gz
+*.pem
+*.p12
+*.key
+*.dets
+*.sqlite*
+*.backup
+*.pgdump

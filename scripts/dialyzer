@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export ERL_FLAGS="${ERL_FLAGS:-+S 4:4}"
+export MIX_ENV=test
+plt="_build/test/folio-$(sha256sum .tool-versions mix.lock | sha256sum | cut -c1-16).plt"
+lib="$(mise exec -- elixir -e 'IO.puts(Path.dirname(to_string(:code.lib_dir(:elixir))))')"
+export ERL_LIBS="$lib:_build/test/lib"
+if [[ ! -s "$plt" ]]; then
+  deps=()
+  for app in _build/test/lib/*/ebin; do
+    [[ "$app" == _build/test/lib/lab/ebin ]] || deps+=("$app")
+  done
+  mise exec -- dialyzer --build_plt -Wno_unknown --output_plt "$plt.new" --apps \
+    erts kernel stdlib crypto public_key ssl inets asn1 compiler syntax_tools runtime_tools \
+    tools os_mon sasl xmerl eunit mnesia "$lib"/*/ebin "${deps[@]}"
+  mv "$plt.new" "$plt"
+fi
+
+# Report every diagnostic. Fail on analyzer errors or changes to the recorded
+# baseline, while any warnings remain.
+report=_build/test/folio-dialyzer.log
+status=0
+mise exec -- dialyzer --no_check_plt --plt "$plt" --quiet --no_indentation \
+  _build/test/lib/lab/ebin > "$report" || status=$?
+cat "$report"
+if [[ $status == 0 ]]; then exit 0; fi
+if [[ $status != 2 || ! -s "$report" ]]; then exit "$status"; fi
+diff -u scripts/dialyzer.baseline <(LC_ALL=C sort "$report")
+echo 'Three known diagnostics match the accepted Folio baseline.'

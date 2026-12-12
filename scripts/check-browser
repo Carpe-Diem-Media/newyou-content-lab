@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$PWD
+export NODE_PATH="$root/scripts/browser/node_modules"
+port=4358
+if [[ -f scripts/admin.cjs ]]; then port=4368; fi
+output=$(mktemp -d)
+mkdir -p "$output/proof/screens" "$output/proof/admin"
+ln -s "$root/priv" "$output/priv"
+echo "Browser captures: $output/proof"
+if curl -s -o /dev/null "http://127.0.0.1:$port/"; then
+  echo "TEST port $port already occupied" >&2
+  exit 1
+fi
+./lab browser > "$output/server.log" 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true; wait "$server" || true' EXIT
+for _ in {1..180}; do
+  if ! kill -0 "$server" 2>/dev/null; then tail -40 "$output/server.log"; exit 1; fi
+  if curl -fs -o /dev/null "http://127.0.0.1:$port/"; then
+    cd "$output"
+    node "$root/scripts/journey.cjs"
+    if [[ -f "$root/scripts/admin.cjs" ]]; then node "$root/scripts/admin.cjs"; fi
+    exit 0
+  fi
+  sleep 1
+done
+tail -40 "$output/server.log"
+exit 1
