@@ -174,7 +174,7 @@ defmodule LabWeb.DeskLive do
       due: summary.due_at,
       live:
         case live do
-          {:ok, v} -> v.id
+          {:ok, v} -> Map.take(v, [:id, :revision])
           _ -> nil
         end
     }
@@ -192,8 +192,8 @@ defmodule LabWeb.DeskLive do
     do:
       t(
         l,
-        "Follow the latest edits and releases across your library.",
-        "Volg die jongste wysigings en publikasies in jou biblioteek."
+        "Counts show each item’s latest revision. An earlier revision may still be live.",
+        "Die tellings wys elke item se jongste weergawe. ’n Vorige weergawe kan steeds gepubliseer wees."
       )
 
   defp description(:posts, l),
@@ -244,35 +244,7 @@ defmodule LabWeb.DeskLive do
   defp label("submitted", l), do: t(l, "In review", "In beoordeling")
   defp label(key, l) when is_binary(key), do: label(String.to_existing_atom(key), l)
 
-  defp label(value, lang) do
-    translations = %{
-      submitted: {"Submitted", "Ingedien"},
-      approved: {"Approved", "Goedgekeur"},
-      rejected: {"Rejected", "Afgekeur"},
-      changes_requested: {"Changes requested", "Veranderinge versoek"},
-      scheduled: {"Scheduled", "Geskeduleer"},
-      published: {"Published", "Gepubliseer"},
-      withdrawn: {"Withdrawn", "Teruggetrek"},
-      superseded: {"Superseded", "Vervang"},
-      failed: {"Failed", "Misluk"},
-      stale: {"Outdated", "Verouderd"},
-      approve: {"Approved", "Goedgekeur"},
-      reject: {"Rejected", "Afgekeur"},
-      request_changes: {"Changes requested", "Veranderinge versoek"},
-      correction: {"Correction", "Regstelling"},
-      withdrawal: {"Withdrawal", "Terugtrekking"}
-    }
-
-    {en, af} =
-      Map.get(
-        translations,
-        value,
-        {to_string(value) |> String.replace("_", " ") |> String.capitalize(),
-         to_string(value) |> String.replace("_", " ") |> String.capitalize()}
-      )
-
-    t(lang, en, af)
-  end
+  defp label(value, lang), do: Data.status_label(value, lang)
 
   defp stamp(nil), do: "—"
   defp stamp(value), do: Calendar.strftime(value, "%d %b %Y %H:%M UTC")
@@ -463,12 +435,12 @@ defmodule LabWeb.DeskLive do
                   <Admin.icon name="file" /><div>
                     <a href={target(r, @origin)}>{r.article.title}</a>
                     <small>
-                      {t(@lang, "Revision", "Hersiening")} {r.article.revision}
-                      <a :if={r[:live]} href={Admin.link("/versions/#{r.live}", @origin)}>{t(
+                      {t(@lang, "Revision", "Weergawe")} {r.article.revision}
+                      <a :if={r[:live]} href={Admin.link("/versions/#{r.live.id}", @origin)}>{t(
                         @lang,
-                        "Live version",
+                        "Live revision",
                         "Gepubliseerde weergawe"
-                      )}</a>
+                      )} {r.live.revision}</a>
                     </small>
                   </div>
                 </div>
