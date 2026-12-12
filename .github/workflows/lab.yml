@@ -2,7 +2,8 @@ name: Folio
 on:
   pull_request:
   push:
-    branches: [main]
+    # Verify both lab heads directly while the first workflow is under review.
+    branches: [main, chore/lab-workflow, experiment/admin-pr]
 permissions:
   contents: read
 concurrency:
