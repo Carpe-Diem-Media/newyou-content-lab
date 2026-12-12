@@ -1,0 +1,30 @@
+# Working on Folio
+
+This private experiment uses synthetic data. Keep it separate from NewYou. Use the [launcher](README.md) in an isolated worktree for each change, including delegated work.
+
+```bash
+git fetch origin
+git worktree add -b experiment/my-change ../folio-my-change origin/main
+cd ../folio-my-change
+mise install
+./lab prepare
+./lab test --seed 0
+```
+
+Each worktree has a separate TEST allocation. Keep the loopback ports free for one browser run at a time. Never point the lab at another database. Keep runtime configuration, credentials, dumps, participant material and proprietary methodology out of Git, including screenshots and logs. Check redistribution rights before adding donor files. Inspect all new commits before pushing.
+
+## Review
+
+Push only your feature branch. Open one focused pull request per contribution, including work from subagents. Resolve shared interface conflicts at the owning module. No direct changes to main or self-approval. A different reviewer must inspect the exact base and head, check the diff and relevant inventories, verify passing CI and record the decision on the PR. Changes invalidate earlier approval. Keep a PR open if a check or review is missing. Only the owner may authorize integration. These are operating rules even where the GitHub plan cannot enforce them.
+
+Maintain the [lifecycle inventory](docs/architecture.md), [resource actions](docs/resources.md), [dependency licences](docs/dependencies.md), [verification record](docs/verification.md) and [extraction matrix](docs/extraction.md) with relevant changes. Experimental review grants no production clearance.
+
+## Accepted material
+
+- [Folio at 320fc11](https://github.com/Carpe-Diem-Media/newyou-content-lab/tree/accepted/folio) retains the integrated experiment. The six verify branches preserve the original component histories.
+- [WELL-294 at 768916b](https://github.com/Carpe-Diem-Media/newyou-content-lab/tree/accepted/well-294) retains the independent research root, 67-row matrix, prototype, package evidence and logs.
+- [Preservation packet](https://github.com/Carpe-Diem-Media/newyou-content-lab/tree/archive/accepted/preservation) includes the original archive, digest, restoration instructions and Master Gate adaptation conditions. Check the outer SHA-256 before unpacking. Inside the extracted directory check SHA256SUMS before restoring either bundle. Keep both accepted tags and archival refs unchanged.
+
+## Source notices
+
+The unchanged [Builder module](assets/vendor/README.md) carries its [Apache licence](assets/vendor/LICENSE). Base CSS and design tokens derive from Hallmark under the [MIT licence](assets/vendor/HALLMARK-LICENSE). Retain that notice with historical copies too. The administration branch includes unchanged Inter 4.1 and its SIL Open Font License in priv/fonts/inter. None of these licences grants rights to unrelated material.
