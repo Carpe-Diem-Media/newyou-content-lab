@@ -53,3 +53,7 @@ Hex package|Version|Declared licences
 |[yamerl](https://hex.pm/packages/yamerl/0.10.0)|0.10.0|BSD 2-Clause|
 |[yaml_elixir](https://hex.pm/packages/yaml_elixir/2.13.0)|2.13.0|MIT|
 |[ymlr](https://hex.pm/packages/ymlr/5.1.6)|5.1.6|MIT|
+
+## Verification tools
+
+The original browser evidence used Puppeteer Core 24.43.1. A fresh resolution of that toolchain reported high-severity advisories. CI uses Puppeteer Core 26.1.0 (Apache-2.0) with a [separate test-only lock](../scripts/browser/package-lock.json) and the Chrome installation on the runner. No browser or npm code ships in the Phoenix application. The lock lists the individual package licences. OTP supplies Dialyzer.

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export ERL_FLAGS="${ERL_FLAGS:-+S 4:4}"
+export MIX_ENV=test
+plt="_build/test/folio-$(sha256sum .tool-versions mix.lock | sha256sum | cut -c1-16).plt"
+lib="$(mise exec -- elixir -e 'IO.puts(Path.dirname(to_string(:code.lib_dir(:elixir))))')"
+export ERL_LIBS="$lib:_build/test/lib"
+if [[ ! -s "$plt" ]]; then
+  deps=()
+  for app in _build/test/lib/*/ebin; do
+    [[ "$app" == _build/test/lib/lab/ebin ]] || deps+=("$app")
+  done
+  mise exec -- dialyzer --build_plt --output_plt "$plt.new" --apps \
+    erts kernel stdlib crypto public_key ssl inets asn1 compiler syntax_tools runtime_tools \
+    tools os_mon sasl xmerl eunit mnesia "$lib"/*/ebin "${deps[@]}"
+  mv "$plt.new" "$plt"
+fi
+mise exec -- dialyzer --no_check_plt --plt "$plt" _build/test/lib/lab/ebin

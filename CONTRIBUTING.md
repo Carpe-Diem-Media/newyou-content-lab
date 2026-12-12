@@ -28,3 +28,23 @@ Maintain the [lifecycle inventory](docs/architecture.md), [resource actions](doc
 ## Source notices
 
 The unchanged [Builder module](assets/vendor/README.md) carries its [Apache licence](assets/vendor/LICENSE). Base CSS and design tokens derive from Hallmark under the [MIT licence](assets/vendor/HALLMARK-LICENSE). Retain that notice with historical copies too. The administration branch includes unchanged Inter 4.1 and its SIL Open Font License in priv/fonts/inter. None of these licences grants rights to unrelated material.
+
+## Local checks
+
+Run from the lab root on Linux with Docker and Chrome installed. The pinned Node version runs the browser driver. Use a clean checkout when changing toolchains.
+
+```bash
+export MIX_ENV=test
+./lab prepare
+mise exec -- mix deps.unlock --check-unused
+mise exec -- mix hex.audit
+mise exec -- mix compile --warnings-as-errors
+mise exec -- mix format --check-formatted
+./lab test --seed 0
+npm ci --ignore-scripts --prefix scripts/browser
+npm audit --audit-level=high --prefix scripts/browser
+scripts/check-browser
+scripts/dialyzer
+```
+
+The browser check owns a temporary TEST server, writes captures under a temporary directory and runs the administration journey when present. It leaves the committed screenshots untouched. The first Dialyzer run builds a dependency table under the ignored build directory. The cache key covers the BEAM versions and Mix lock. The workflow uses read-only repository access and needs no project credentials.
