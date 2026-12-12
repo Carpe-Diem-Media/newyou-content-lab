@@ -54,3 +54,12 @@ The browser check owns a temporary TEST server, writes captures under a temporar
 OTP 29 reports the same three diagnostics for the accepted application and the administration experiment. One is a constant pattern reported at the VersionLive module declaration. The other two concern the partial test fixture passed to the Gervaz pagination contract and the resulting no-return inference. Keep the adapter test-only. The connected LiveView and Gervaz comparison tests exercise these paths.
 
 The [baseline](scripts/dialyzer.baseline) records each complete diagnostic. The check prints them and fails on analyzer errors or differences while warnings remain. A clean run passes. Review changes to this list independently. Only dependency table construction skips unknown optional dependency symbols, such as uninstalled SQL drivers. Application analysis retains unknown-call checks.
+
+## Proposed manual review procedure for this private lab
+
+This procedure requires owner acceptance. GitHub reports no protected branches and denies protection and ruleset access on the current private plan. These steps cannot prevent direct pushes. They apply only to Carpe-Diem-Media/newyou-content-lab.
+
+1. Keep auto-merge off. The author supplies the base and head SHAs, the complete diff, local results and the hosted Folio run URL. A skipped third-party check provides no Folio evidence.
+2. A reviewer other than the author verifies those SHAs on GitHub, reviews the full diff and checks the relevant test logs, licence and data boundaries. Require a successful Folio run for the candidate. When hosted evidence is unavailable, keep integration stopped and report the missing proof to the owner.
+3. The reviewer records findings and a decision against that exact pair on the PR. Resolve blockers and repeat verification whenever either revision changes. Review the workflow first. Retarget and recheck the administration PR against the resulting main after any separately authorized integration.
+4. The owner must explicitly authorize integration of the reviewed revision. The integrator rechecks the base, head, unresolved threads, required results and approval before acting. Record the resulting commit. Never infer permission from a green check or a lack of findings.
