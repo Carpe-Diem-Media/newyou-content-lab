@@ -524,6 +524,15 @@ defmodule Lab.IndependentVerifierTest do
     {:ok, en_view, _} = live(browser(@reviewer_en), version_path)
     render_click(en_view, "locale", %{"locale" => "af"})
 
+    refute has_element?(en_view, "#review-decision")
+    assert has_element?(en_view, "#review-comparison", "English")
+
+    assert render_click(en_view, "act", %{"command" => "approve", "locale" => "en"}) =~
+             "Action declined"
+
+    assert [] = events(article, :approve)
+    render_click(en_view, "locale", %{"locale" => "en"})
+
     assert render_click(en_view, "act", %{
              "command" => "approve",
              "locale" => "af",
@@ -543,5 +552,58 @@ defmodule Lab.IndependentVerifierTest do
     assert {:ok, _} = Publishing.withdraw(@publisher, version.id, "Synthetic")
     send(reader.pid, :refresh)
     refute render(reader) =~ "Afrikaanse bewys"
+  end
+
+  test "both reviewers compare safely and only the assigned scope receives their decision" do
+    {article, v} = submission(:elevated)
+
+    for {actor, own, other} <- [{@reviewer_en, "en", "af"}, {@reviewer_af, "af", "en"}] do
+      {:ok, view, _} = live(browser(actor), "/versions/#{v.id}")
+      assert has_element?(view, "article[lang=#{own}]")
+      assert has_element?(view, "#review-decision[data-scope=#{own}]")
+      render_click(view, "locale", %{"locale" => other})
+      assert has_element?(view, "article[lang=#{other}]")
+      refute has_element?(view, "#review-decision")
+      before = Publishing.history(@editor, article.id)
+
+      for op <- ~w(approve changes reject) do
+        assert render_click(view, "act", %{
+                 "command" => op,
+                 "note" => "Injected",
+                 "locale" => own,
+                 "role" => "approver"
+               }) =~ "Action declined"
+      end
+
+      assert Publishing.history(@editor, article.id) == before
+      view |> element("#review-comparison button") |> render_click()
+      view |> form("#review-decision", command: "approve", note: "Reviewed") |> render_submit()
+      assert own in Publishing.summary(@editor, v.id).approvals
+    end
+
+    assert %{state: :submitted} = Publishing.summary(@editor, v.id)
+    {:ok, risk, _} = live(browser(@approver), "/versions/#{v.id}")
+    render_click(risk, "locale", %{"locale" => "af"})
+    assert has_element?(risk, "#review-decision[data-scope=risk]")
+    risk |> form("#review-decision", command: "approve") |> render_submit()
+    assert %{state: :approved} = Publishing.summary(@editor, v.id)
+    assert {:error, _} = Publishing.active(@editor, article.id)
+  end
+
+  test "overview counts the latest draft and links the earlier live revision separately" do
+    {article, v} = submission()
+    approve(v)
+    assert {:ok, _} = Publishing.publish(@publisher, v.id)
+    next = save(article, "en", [paragraph("Successor")])
+    {:ok, desk, _} = live(browser(@editor), "/?" <> URI.encode_query(search: article.title))
+    assert has_element?(desk, ".overview-bar a[href*='state=draft'] strong", "1")
+    assert has_element?(desk, ".overview-bar a[href*='state=published'] strong", "0")
+    assert has_element?(desk, ".item-title small", "Revision #{next.revision}")
+
+    assert has_element?(
+             desk,
+             ".item-title small a[href*='#{v.id}']",
+             "Live revision #{v.revision}"
+           )
   end
 end

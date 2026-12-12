@@ -1,0 +1,86 @@
+.admin-shell {display:grid;grid-template-columns:16.5rem minmax(0,1fr);min-height:100dvh}
+.surface {min-width:0}
+.glyph {width:1.18rem;height:1.18rem;flex:none}
+.rail,#mobile-nav {background:var(--rail);color:var(--rail-ink);padding:0 .9rem;overflow:auto}
+.rail {position:sticky;top:0;display:flex;flex-direction:column;height:100dvh}
+.brand {display:flex;align-items:center;gap:.7rem;font-size:1.65rem;font-weight:680;letter-spacing:-.04em;height:5rem;flex-shrink:0;padding:0 .7rem;margin-bottom:1.2rem;border-bottom:1px solid var(--rail-active)}
+.brand svg {color:var(--leaf);flex:none}
+:is(.rail,#mobile-nav) a,#collapse,#menu-close {color:var(--rail-ink);text-decoration:none}
+:is(.rail,#mobile-nav) nav {display:grid;gap:.3rem}
+:is(.rail,#mobile-nav) nav a,#collapse {display:flex;align-items:center;gap:.6rem;min-height:2.85rem;padding:.52rem .6rem;border-radius:8px;font-size:.88rem;font-weight:490;line-height:1.32}
+:is(.rail,#mobile-nav) nav a:hover,#collapse:hover,#menu-close:hover {background:var(--rail-active)}
+:is(.rail,#mobile-nav) nav a[aria-current] {background:var(--leaf);color:var(--rail);font-weight:680}
+:is(.rail,#mobile-nav) small {margin-left:auto;font-size:.74rem;color:var(--rail-muted)}
+:is(.rail,#mobile-nav) nav a[aria-current] small {color:inherit}
+:is(.rail,#mobile-nav) :focus-visible {outline-color:var(--leaf)}
+.rail-note {margin-top:auto;color:var(--rail-muted);font-size:.78rem;padding:2rem .75rem var(--space-md)}
+#collapse,#menu-close {border:0;background:transparent;justify-content:start}
+#collapse {border-top:1px solid var(--rail-active);border-radius:0;min-height:3.15rem;flex:none}
+#menu-trigger {display:none}
+#mobile-nav {width:min(19rem,90%);height:100dvh;max-height:none;max-width:none;margin:0;border:0}
+#mobile-nav::backdrop {background:var(--scrim)}
+#menu-close {position:absolute;top:1.25rem;right:.85rem}
+body:has(dialog[open]) {overflow-y:hidden}
+.shell {background:var(--panel);border-bottom:1px solid var(--line)}
+.mast,.tabs,main#workspace {max-width:100rem;margin-inline:auto;padding-inline:var(--inset)}
+.mast,.tabs,.global-search,#account summary,.back {display:flex;align-items:center;gap:.7rem}
+.mast {min-height:4.65rem;gap:1.75rem}
+.workspace-name {font-size:1.13rem;letter-spacing:-.025em;font-weight:630}
+.global-search {position:relative;width:min(22rem,38%);margin-left:auto}
+.global-search input {width:100%;padding:.52rem 5.7rem .52rem 2.6rem;border-color:var(--stroke);background:var(--paper);font-size:.86rem}
+.global-search .glyph,.global-search kbd {position:absolute;color:var(--muted);pointer-events:none}
+.global-search .glyph {left:.85rem}
+.global-search kbd {right:.8rem;border:1px solid var(--line);padding:0 .4rem;border-radius:4px;font-size:.8rem;background:var(--panel)}
+#account {position:relative;color:var(--ink);font-size:.9rem;font-weight:570}
+#account summary {list-style:none;min-height:44px}
+#account summary::-webkit-details-marker {display:none}
+.avatar {display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;color:var(--success);background:var(--wash);font-size:.91rem;font-weight:650}
+.lang-label {font-size:.78rem;color:var(--muted);border-left:1px solid var(--line);padding-left:.7rem}
+.switcher {position:absolute;top:100%;right:0;background:var(--panel);padding:1.25rem;width:min(18rem,88vw);border-radius:12px;box-shadow:var(--shadow);z-index:5;gap:.55rem}
+.switcher button {margin-top:.55rem}
+.tabs,.editor-tabs,.state-nav {position:relative;display:flex;gap:clamp(.9rem,2vw,2.2rem);overflow:auto;scrollbar-width:thin;white-space:nowrap}
+.tabs {border-top:1px solid var(--line)}
+.tabs a,.editor-tabs button,.state-nav a {margin:0;padding:.85rem 0;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);text-decoration:none;font-size:.89rem;font-weight:520;flex:none;font-variant-numeric:tabular-nums}
+:is(.tabs,.editor-tabs,.state-nav) [aria-current],:is(.tabs,.editor-tabs,.state-nav) :is(a,button):hover {border-color:var(--accent);color:var(--accent);font-weight:630}
+:is(.tabs,.editor-tabs,.state-nav) :focus-visible {outline-offset:-3px}
+main#workspace {padding-block:2rem var(--space-2xl)}
+main#workspace:focus {outline:none}
+.reader-shell .mast {justify-content:space-between}
+.shortcut-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.shortcut-grid a {display:grid;justify-items:start;gap:.48rem;text-decoration:none;padding:1.6rem;border-inline-end:1px solid var(--line)}
+.shortcut-grid a:last-child {border:0}
+.shortcut-grid a:hover {background:var(--wash)}
+.shortcut-grid .glyph {width:1.7rem;height:1.7rem;margin-bottom:.65rem}
+.shortcut-grid span {color:var(--muted)}
+.demo .panel {margin-top:var(--space-md)}
+@media(min-width:60.01rem){
+  .admin-shell.compact {grid-template-columns:4.7rem minmax(0,1fr)}
+  .compact .rail {padding-inline:.65rem}
+  .compact .rail :is(span,small,.rail-note) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .compact .rail a,.compact #collapse {padding-inline:0;justify-content:center}
+  .compact #collapse {margin-top:auto}
+  .compact #collapse svg {transform:scaleX(-1)}
+}
+@media(max-width:60rem){
+  .admin-shell {display:block}
+  .rail {display:none}
+  #menu-trigger {display:inline-flex;border:0;padding:.5rem;background:var(--wash)}
+  .mast {gap:.75rem;min-height:4rem}
+}
+@media(max-width:43rem){
+  .mast {flex-wrap:wrap;justify-content:space-between;gap:.45rem;padding-block:.65rem}
+  .mast .workspace-name {font-size:1rem;margin-right:auto}
+  .global-search {width:100%;order:3}
+  #account summary {gap:.35rem}
+  #account .avatar {display:none}
+  #account {margin-left:auto;max-width:100%}
+  #account summary {flex-wrap:wrap;justify-content:flex-end}
+  #account .role-label {font-size:.82rem;max-width:42vw}
+  .switcher {width:min(18rem,calc(100vw - 2 * var(--inset)));padding:.85rem}
+  .global-search input {padding-right:1rem}
+  .global-search kbd {display:none}
+  .lang-label {border:0;padding-left:.15rem}
+  .shortcut-grid {grid-template-columns:1fr}
+  .shortcut-grid a {border:0;border-bottom:1px solid var(--line);padding:var(--space-md) 0}
+  main#workspace {padding-top:1.25rem}
+}
