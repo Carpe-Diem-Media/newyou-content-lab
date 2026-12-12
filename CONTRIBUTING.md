@@ -48,3 +48,9 @@ scripts/dialyzer
 ```
 
 The browser check owns a temporary TEST server, writes captures under a temporary directory and runs the administration journey when present. It leaves the committed screenshots untouched. The first Dialyzer run builds a dependency table under the ignored build directory. The cache key covers the BEAM versions and Mix lock. The workflow uses read-only repository access and needs no project credentials.
+
+### Reading Dialyzer results
+
+OTP 29 reports the same three diagnostics for the accepted application and the administration experiment. One is a constant pattern reported at the VersionLive module declaration. The other two concern the partial test fixture passed to the Gervaz pagination contract and the resulting no-return inference. Keep the adapter test-only. The connected LiveView and Gervaz comparison tests exercise these paths.
+
+The [baseline](scripts/dialyzer.baseline) records each complete diagnostic. The check prints them and fails on analyzer errors or differences while warnings remain. A clean run passes. Review changes to this list independently. Only dependency table construction skips unknown optional dependency symbols, such as uninstalled SQL drivers. Application analysis retains unknown-call checks.
